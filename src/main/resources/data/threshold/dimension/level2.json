@@ -1,0 +1,7 @@
+{
+  "type": "threshold:level2",
+  "generator": {
+    "type": "threshold:level2",
+    "biome": "threshold:level2"
+  }
+}

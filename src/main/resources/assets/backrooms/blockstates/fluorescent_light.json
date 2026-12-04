@@ -1,7 +1,0 @@
-{
-  "variants": {
-    "broken=false,lit=true": { "model": "backrooms:block/fluorescent_light" },
-    "broken=false,lit=false": { "model": "backrooms:block/fluorescent_light_off" },
-    "broken=true": { "model": "backrooms:block/fluorescent_light_off" }
-  }
-}

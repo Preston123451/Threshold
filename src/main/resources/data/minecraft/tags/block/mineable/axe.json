@@ -1,8 +1,8 @@
 {
   "replace": false,
   "values": [
-    "backrooms:office_chair",
-    "backrooms:office_desk",
-    "backrooms:supply_crate"
+    "threshold:office_chair",
+    "threshold:office_desk",
+    "threshold:supply_crate"
   ]
 }

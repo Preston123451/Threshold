@@ -9,8 +9,8 @@ import sys
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 RES = os.path.join(ROOT, "src", "main", "resources")
-A = os.path.join(RES, "assets", "backrooms")
-D = os.path.join(RES, "data", "backrooms")
+A = os.path.join(RES, "assets", "threshold")
+D = os.path.join(RES, "data", "threshold")
 JAVA = os.path.join(ROOT, "src", "main", "java")
 problems = []
 
@@ -33,13 +33,13 @@ for key in registered_sounds:
     if key not in sounds:
         problems.append(f"registered sound '{key}' has no sounds.json entry")
 for f in glob.glob(os.path.join(D, "worldgen", "biome", "*.json")):
-    for ref in re.findall(r'"backrooms:([a-z0-9_.]+)"', open(f).read()):
+    for ref in re.findall(r'"threshold:([a-z0-9_.]+)"', open(f).read()):
         if ref not in registered_sounds and "." in ref:
             problems.append(f"{os.path.basename(f)} references unregistered sound '{ref}'")
 
 # Models -> textures
 for f in glob.glob(os.path.join(A, "models", "**", "*.json"), recursive=True):
-    for ref in re.findall(r'"backrooms:((?:block|item)/[a-z0-9_]+)"', open(f).read()):
+    for ref in re.findall(r'"threshold:((?:block|item)/[a-z0-9_]+)"', open(f).read()):
         if "/models/" not in f or not os.path.exists(os.path.join(A, "textures", ref + ".png")):
             if not os.path.exists(os.path.join(A, "models", ref + ".json")):
                 problems.append(f"{os.path.relpath(f, A)} references missing texture/model {ref}")
@@ -54,15 +54,15 @@ for b in blocks:
     for need in (f"blockstates/{b}.json", f"models/item/{b}.json"):
         if not os.path.exists(os.path.join(A, need)):
             problems.append(f"block {b}: missing {need}")
-    if f"block.backrooms.{b}" not in lang:
+    if f"block.threshold.{b}" not in lang:
         problems.append(f"block {b}: missing lang name")
 for i in items:
     if not os.path.exists(os.path.join(A, "models", "item", i + ".json")):
         problems.append(f"item {i}: missing item model")
-    if f"item.backrooms.{i}" not in lang:
+    if f"item.threshold.{i}" not in lang:
         problems.append(f"item {i}: missing lang name")
 for e in entities:
-    if f"entity.backrooms.{e}" not in lang:
+    if f"entity.threshold.{e}" not in lang:
         problems.append(f"entity {e}: missing lang name")
 for tex in re.findall(r'id\("(textures/[a-z0-9_/]+\.png)"\)', java):
     if not os.path.exists(os.path.join(A, tex)):

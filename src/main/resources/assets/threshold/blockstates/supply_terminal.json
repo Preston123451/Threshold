@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "threshold:block/supply_terminal"
+    },
+    "facing=east": {
+      "model": "threshold:block/supply_terminal",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "threshold:block/supply_terminal",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "threshold:block/supply_terminal",
+      "y": 270
+    }
+  }
+}

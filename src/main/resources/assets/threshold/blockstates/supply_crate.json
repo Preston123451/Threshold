@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "threshold:block/supply_crate"
+    },
+    "facing=east": {
+      "model": "threshold:block/supply_crate",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "threshold:block/supply_crate",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "threshold:block/supply_crate",
+      "y": 270
+    }
+  }
+}

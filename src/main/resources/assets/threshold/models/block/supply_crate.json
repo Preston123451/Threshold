@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "threshold:block/supply_crate_side",
+    "top": "threshold:block/supply_crate_top",
+    "bottom": "threshold:block/supply_crate_top"
+  }
+}

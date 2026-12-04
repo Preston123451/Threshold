@@ -24,12 +24,14 @@ import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Once you've escaped, you're haunted. Every night a Nightmare comes for you (trying to sleep
- * brings it early). Kill it, or survive until dawn. If it grabs you three times, you wake up
+ * Once you've escaped, you're haunted. Some nights (about 1 in 5) a Nightmare comes for you;
+ * trying to sleep on one of those nights brings it early. Kill it, or survive until dawn. If it grabs you three times, you wake up
  * back in the Backrooms. A Dreamcatcher in your inventory wards off one night.
  */
 public final class Nightmares {
     private static final long NIGHT_START = 13000, NIGHT_END = 23000;
+    /** Chance that any given night is a nightmare night. */
+    public static final float NIGHTMARE_CHANCE = 0.2f;
 
     public static final AttachmentType<Long> LAST_NIGHT = AttachmentRegistry.<Long>builder()
             .persistent(Codec.LONG).copyOnDeath().initializer(() -> -1L).buildAndRegister(BackroomsMod.id("last_nightmare_night"));
@@ -39,7 +41,7 @@ public final class Nightmares {
         EntitySleepEvents.ALLOW_SLEEPING.register((player, pos) -> {
             if (!(player instanceof ServerPlayerEntity sp) || !isHaunted(sp)) return null;
             if (findNightmare(sp) != null) return PlayerEntity.SleepFailureReason.NOT_SAFE;
-            if (isNight(sp.getWorld()) && !visitedTonight(sp)) {
+            if (isNight(sp.getWorld()) && !visitedTonight(sp) && rollTonight(sp)) {
                 summon(sp); // closing your eyes is exactly what it was waiting for
                 return PlayerEntity.SleepFailureReason.NOT_SAFE;
             }
@@ -77,8 +79,15 @@ public final class Nightmares {
                 }
                 continue;
             }
-            if (active == null && !visitedTonight(player)) summon(player);
+            if (active == null && !visitedTonight(player) && rollTonight(player)) summon(player);
         }
+    }
+
+    /** Decide (once per night) whether tonight is a nightmare night. Quiet nights are marked as handled. */
+    private static boolean rollTonight(ServerPlayerEntity player) {
+        if (player.getRandom().nextFloat() < NIGHTMARE_CHANCE) return true;
+        player.setAttached(LAST_NIGHT, night(player.getWorld()));
+        return false;
     }
 
     private static void summon(ServerPlayerEntity player) {

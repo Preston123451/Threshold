@@ -7,7 +7,7 @@ import wave
 import numpy as np
 
 SR = 44100
-OUT = os.path.join(os.path.dirname(__file__), "..", "src", "main", "resources", "assets", "backrooms", "sounds")
+OUT = os.path.join(os.path.dirname(__file__), "..", "src", "main", "resources", "assets", "threshold", "sounds")
 rng = np.random.default_rng(404)
 
 

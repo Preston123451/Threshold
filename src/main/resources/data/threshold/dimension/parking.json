@@ -1,0 +1,7 @@
+{
+  "type": "threshold:parking",
+  "generator": {
+    "type": "threshold:parking",
+    "biome": "threshold:parking"
+  }
+}

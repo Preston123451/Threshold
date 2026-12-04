@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "broken=false,lit=true": { "model": "threshold:block/fluorescent_light" },
+    "broken=false,lit=false": { "model": "threshold:block/fluorescent_light_off" },
+    "broken=true": { "model": "threshold:block/fluorescent_light_off" }
+  }
+}

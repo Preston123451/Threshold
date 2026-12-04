@@ -1,7 +1,0 @@
-{
-  "parent": "minecraft:block/cube_column",
-  "textures": {
-    "side": "backrooms:block/exit_door_top",
-    "end": "backrooms:block/concrete_wall"
-  }
-}

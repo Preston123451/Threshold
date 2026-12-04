@@ -26,7 +26,7 @@ public final class SanityHud {
 
         int w = ctx.getScaledWindowWidth(), h = ctx.getScaledWindowHeight();
         float intensity = MathHelper.clamp((70f - shown) / 70f, 0f, 1f);
-        if (inBackrooms && intensity > 0f) {
+        if (inBackrooms && intensity > 0f && ThresholdConfig.filter) {
             // Pulse a little when it gets bad.
             float pulse = shown < 25f ? 0.08f * MathHelper.sin((client.world.getTime() + tickCounter.getTickDelta(false)) * 0.35f) : 0f;
             RenderSystem.enableBlend();

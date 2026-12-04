@@ -1,0 +1,7 @@
+{
+  "type": "threshold:poolrooms",
+  "generator": {
+    "type": "threshold:poolrooms",
+    "biome": "threshold:poolrooms"
+  }
+}

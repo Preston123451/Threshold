@@ -1,5 +1,6 @@
 package com.backroomsmod.mixin.client;
 
+import com.backroomsmod.client.ThresholdConfig;
 import com.backroomsmod.world.BackroomsLevel;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.MinecraftClient;
@@ -21,7 +22,7 @@ public abstract class BackgroundRendererMixin {
     private static void backrooms$level0Fog(Camera camera, BackgroundRenderer.FogType fogType, float viewDistance,
                                            boolean thickFog, float tickDelta, CallbackInfo ci) {
         MinecraftClient client = MinecraftClient.getInstance();
-        if (client.world == null) return;
+        if (client.world == null || !ThresholdConfig.customFog) return;
         BackroomsLevel level = BackroomsLevel.of(client.world);
         if (level == null) return;
         if (camera.getSubmersionType() != CameraSubmersionType.NONE) return;

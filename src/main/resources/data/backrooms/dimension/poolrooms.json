@@ -1,7 +1,0 @@
-{
-  "type": "backrooms:poolrooms",
-  "generator": {
-    "type": "backrooms:poolrooms",
-    "biome": "backrooms:poolrooms"
-  }
-}

@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "threshold:block/pipe_wall"
+    }
+  }
+}

@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "id": "backrooms",
+  "id": "threshold",
   "version": "${version}",
   "name": "THRESHOLD",
   "description": "You work for Threshold Recovery Corp. They send you into the Backrooms with a bodycam and a flashlight. Get footage, get out, get paid. Then survive the nightmares.",
   "authors": [
-    "Preston"
+    "Preston123451"
   ],
   "license": "All-Rights-Reserved",
-  "icon": "assets/backrooms/icon.png",
+  "icon": "assets/threshold/icon.png",
   "environment": "*",
   "entrypoints": {
     "main": [
@@ -16,6 +16,9 @@
     ],
     "client": [
       "com.backroomsmod.client.BackroomsClient"
+    ],
+    "modmenu": [
+      "com.backroomsmod.client.ModMenuIntegration"
     ]
   },
   "mixins": [
@@ -26,5 +29,12 @@
     "minecraft": "~1.21.1",
     "java": ">=21",
     "fabric-api": "*"
+  },
+  "contact": {
+    "sources": "https://github.com/Preston123451/Threshold",
+    "issues": "https://github.com/Preston123451/Threshold/issues"
+  },
+  "suggests": {
+    "modmenu": "*"
   }
 }

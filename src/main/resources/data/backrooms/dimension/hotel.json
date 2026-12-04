@@ -1,7 +1,0 @@
-{
-  "type": "backrooms:hotel",
-  "generator": {
-    "type": "backrooms:hotel",
-    "biome": "backrooms:hotel"
-  }
-}

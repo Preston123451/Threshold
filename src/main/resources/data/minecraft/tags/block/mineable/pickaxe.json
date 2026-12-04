@@ -1,8 +1,8 @@
 {
   "replace": false,
   "values": [
-    "backrooms:crt_monitor",
-    "backrooms:filing_cabinet",
-    "backrooms:supply_terminal"
+    "threshold:crt_monitor",
+    "threshold:filing_cabinet",
+    "threshold:supply_terminal"
   ]
 }

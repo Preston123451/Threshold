@@ -41,7 +41,7 @@ public class TornNoteItem extends Item {
     public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
         Integer id = stack.get(ModComponents.NOTE_ID);
         tooltip.add(id == null
-                ? Text.translatable("item.backrooms.torn_note.unread").formatted(Formatting.DARK_GRAY)
+                ? Text.translatable("item.threshold.torn_note.unread").formatted(Formatting.DARK_GRAY)
                 : Text.translatable("note.backrooms." + id).formatted(Formatting.GRAY, Formatting.ITALIC));
     }
 }

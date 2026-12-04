@@ -99,13 +99,15 @@ public final class Bodycam {
             int ox = client.world.random.nextInt(64), oy = client.world.random.nextInt(64);
             ctx.drawTexture(frame, 0, 0, w, h, ox, oy, 128, 128, 128, 128);
             ctx.setShaderColor(1f, 1f, 1f, 1f);
+            RenderSystem.disableBlend();
+        }
+        if (ThresholdConfig.filter) {
             // scanlines
             for (int y = 0; y < h; y += 3) ctx.fill(0, y, w, y + 1, 0x14000000);
             if (glitch > 0.5f) { // tracking error bar
                 int barY = (int) ((ticks * 7) % Math.max(1, h));
                 ctx.fill(0, barY, w, barY + 6, 0x55FFFFFF);
             }
-            RenderSystem.disableBlend();
         }
         if (!ThresholdConfig.bodycam) return;
 

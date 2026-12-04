@@ -43,6 +43,7 @@ public class BackroomsClient implements ClientModInitializer {
 
     private static KeyBinding flashlightKey;
     private static KeyBinding staticKey;
+    private static KeyBinding settingsKey;
 
     @Override
     public void onInitializeClient() {
@@ -70,6 +71,8 @@ public class BackroomsClient implements ClientModInitializer {
                 InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_G, "category.backrooms"));
         staticKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.backrooms.toggle_static",
                 InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_K, "category.backrooms"));
+        settingsKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.backrooms.settings",
+                InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_O, "category.backrooms"));
 
         ClientPlayNetworking.registerGlobalReceiver(SanityPayload.ID,
                 (payload, context) -> SanityHud.sanity = payload.sanity());
@@ -92,6 +95,9 @@ public class BackroomsClient implements ClientModInitializer {
                     client.player.sendMessage(Text.translatable(ThresholdConfig.cameraStatic
                             ? "message.backrooms.static_on" : "message.backrooms.static_off").formatted(Formatting.GRAY), true);
                 }
+            }
+            while (settingsKey.wasPressed()) {
+                client.setScreen(new ThresholdSettingsScreen(client.currentScreen));
             }
             Hallucinations.tick(client);
             Bodycam.tick(client);

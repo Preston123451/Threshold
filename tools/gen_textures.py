@@ -3,7 +3,7 @@ import os
 import numpy as np
 from PIL import Image
 
-ROOT = os.path.join(os.path.dirname(__file__), "..", "src", "main", "resources", "assets", "backrooms")
+ROOT = os.path.join(os.path.dirname(__file__), "..", "src", "main", "resources", "assets", "threshold")
 rng = np.random.default_rng(1337)
 
 

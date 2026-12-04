@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "threshold:block/filing_cabinet_front",
+    "side": "threshold:block/filing_cabinet_side",
+    "top": "threshold:block/filing_cabinet_top"
+  }
+}

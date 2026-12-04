@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "threshold:item/flashlight"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "threshold:on": 1
+      },
+      "model": "threshold:item/flashlight_on"
+    }
+  ]
+}

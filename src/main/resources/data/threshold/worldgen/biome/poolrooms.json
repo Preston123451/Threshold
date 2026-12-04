@@ -1,0 +1,16 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.8,
+  "downfall": 0.0,
+  "effects": {
+    "fog_color": 13097958,
+    "sky_color": 13097958,
+    "water_color": 10475752,
+    "water_fog_color": 10475752,
+    "ambient_sound": "threshold:ambient.poolrooms.loop"
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": []
+}

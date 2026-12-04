@@ -1,0 +1,7 @@
+{
+  "type": "threshold:hotel",
+  "generator": {
+    "type": "threshold:hotel",
+    "biome": "threshold:hotel"
+  }
+}

@@ -51,10 +51,10 @@ def curl(args, token_header):
 def modrinth(tokens):
     auth = "Authorization: " + tokens["MODRINTH_TOKEN"]
     api = "https://api.modrinth.com/v2"
-    code, body = curl([f"{api}/project/threshold"], auth)
+    code, body = curl([f"{api}/project/threshold-backrooms"], auth)
     if code == 404:
         project = {
-            "slug": "threshold", "title": "THRESHOLD", "project_type": "mod",
+            "slug": "threshold-backrooms", "title": "THRESHOLD", "project_type": "mod",
             "description": "Work for Threshold Recovery Corp.: get sent into the Backrooms with a bodycam, get footage, get out, survive the nightmares.",
             "body": README, "categories": ["adventure", "mobs", "worldgen"], "additional_categories": [],
             "client_side": "required", "server_side": "required",
@@ -72,7 +72,7 @@ def modrinth(tokens):
         sys.exit(f"Modrinth lookup failed ({code}): {body}")
     project_id = json.loads(body)["id"] if code < 300 else None
     if project_id is None:
-        _, body = curl([f"{api}/project/threshold"], auth)
+        _, body = curl([f"{api}/project/threshold-backrooms"], auth)
         project_id = json.loads(body)["id"]
 
     version = {
@@ -81,6 +81,7 @@ def modrinth(tokens):
                          {"project_id": MODMENU_MODRINTH, "dependency_type": "optional"}],
         "game_versions": [MC], "version_type": "beta", "loaders": ["fabric"], "featured": True,
         "project_id": project_id, "file_parts": ["file"], "primary_file": "file",
+        "environment": "client_and_server",
     }
     code, body = curl(["-X", "POST", f"{api}/version", "--form-string", "data=" + json.dumps(version),
                        "-F", f"file=@{JAR};type=application/java-archive"], auth)
@@ -90,7 +91,7 @@ def modrinth(tokens):
     code, body = curl(["-X", "PATCH", f"{api}/project/{project_id}", "-H", "Content-Type: application/json",
                        "--data", json.dumps({"requested_status": "approved", "status": "processing"})], auth)
     print("Modrinth: submitted for review" if code < 300 else f"Modrinth: submit for review failed ({code}): {body}")
-    print("https://modrinth.com/mod/threshold")
+    print("https://modrinth.com/mod/threshold-backrooms")
 
 
 def curseforge(tokens):

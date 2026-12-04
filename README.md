@@ -76,6 +76,7 @@ Every camera effect can be turned off — press **O** in game (or use Mod Menu),
 
 1. Install [Fabric Loader](https://fabricmc.net/use/) for Minecraft **1.21.1**.
 2. Put [Fabric API](https://modrinth.com/mod/fabric-api) and the THRESHOLD jar in your `mods` folder.
+   Download: [GitHub Releases](https://github.com/Preston123451/Threshold/releases) · [Modrinth](https://modrinth.com/mod/threshold-backrooms) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/threshold)
 3. Optional: [Mod Menu](https://modrinth.com/mod/modmenu) for the settings button.
 
 Testing commands (cheats on): `/backrooms enter`, `/backrooms leave`, `/backrooms goto <level>`.

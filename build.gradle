@@ -16,14 +16,7 @@ dependencies {
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
 }
 
-loom {
-    runs {
-        client {
-            // Dev only: drop the player straight into Level 0 on join.
-            vmArg "-Dbackrooms.dev.startInside=true"
-        }
-    }
-}
+// Dev shortcut: add vmArg "-Dbackrooms.dev.startInside=true" to loom.runs.client to spawn inside Level 0.
 
 processResources {
     inputs.property "version", project.version

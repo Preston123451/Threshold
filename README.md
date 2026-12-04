@@ -1,5 +1,7 @@
 # THRESHOLD
 
+![THRESHOLD](THRESHOLD.png)
+
 *A Backrooms mod for Minecraft (Fabric 1.21.1).*
 
 > **Threshold Recovery Corp.** is hiring. You'll be sent into the Backrooms with a bodycam,

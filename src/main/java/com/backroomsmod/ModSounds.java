@@ -7,6 +7,10 @@ import net.minecraft.sound.SoundEvent;
 public final class ModSounds {
     public static final SoundEvent LEVEL0_HUM = register("ambient.level0.hum");
     public static final SoundEvent LEVEL0_MOOD = register("ambient.level0.mood");
+    public static final SoundEvent LEVEL1_LOOP = register("ambient.level1.loop");
+    public static final SoundEvent LEVEL2_LOOP = register("ambient.level2.loop");
+    public static final SoundEvent POOLROOMS_LOOP = register("ambient.poolrooms.loop");
+    public static final SoundEvent RUN_LOOP = register("ambient.run.loop");
     public static final SoundEvent LIGHT_FLICKER = register("block.fluorescent_light.flicker");
     public static final SoundEvent NOCLIP = register("event.noclip");
     public static final SoundEvent STALKER_ATTACK = register("entity.stalker.attack");

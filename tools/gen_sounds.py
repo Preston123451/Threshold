@@ -175,3 +175,71 @@ alarm = np.sin(2 * np.pi * (440 + 220 * (np.floor(t * 2) % 2)) * t) * 0.12
 drone = np.tanh(2 * np.sin(2 * np.pi * 55 * t)) * 0.3
 pulse = np.sin(2 * np.pi * 60 * t) * (np.sin(2 * np.pi * 2.0 * t) > 0.6) * 0.4
 write("run_loop", alarm + drone + pulse + loopable_noise(30) * 0.1, peak=0.5)
+
+# ---------------- v0.4 THRESHOLD sounds ----------------
+L = 10.0
+t = t_axis(L)
+
+# Parking Deep: sodium ballast buzz, distant engine rumble, a far-off car alarm
+buzz = 0.15 * np.sin(2 * np.pi * 120 * t) + 0.05 * np.sign(np.sin(2 * np.pi * 240 * t))
+rumble = loopable_noise(300) * 0.6
+alarm = np.zeros(len(t))
+a0, a1 = int(3.0 * SR), int(6.0 * SR)
+ta = t[a0:a1]
+alarm[a0:a1] = np.sin(2 * np.pi * (900 + 400 * np.sign(np.sin(2 * np.pi * 3 * ta))) * ta) * 0.05
+alarm[a0:a1] *= np.sin(np.linspace(0, np.pi, a1 - a0))
+write("parking_loop", buzz + rumble + lowpass(alarm, 6), peak=0.45)
+
+# Hotel Vacancy: muffled elevator-music chords through the walls + a low hum
+chords = [(220, 277, 330), (196, 247, 294), (175, 220, 262), (196, 247, 294)]
+music = np.zeros(len(t))
+seg = len(t) // 4
+for i, ch in enumerate(chords):
+    tt = t[i * seg:(i + 1) * seg]
+    tone = sum(np.sin(2 * np.pi * f * tt) for f in ch) / 3
+    music[i * seg:(i + 1) * seg] = tone * np.sin(np.linspace(0, np.pi, len(tt))) ** 0.3
+music = lowpass(music, 60) * 0.5
+write("hotel_loop", music + 0.08 * np.sin(2 * np.pi * 60 * t) + loopable_noise(80) * 0.15, peak=0.35)
+
+# Jumpscare: harsh detuned scream with a noise blast
+t = t_axis(1.1)
+f = 600 + 500 * np.exp(-t * 3) + 40 * np.sin(2 * np.pi * 9 * t)
+saw = lambda ff: 2 * ((np.cumsum(ff) / SR) % 1) - 1
+sig = np.tanh(3 * (saw(f) + saw(f * 1.03) + saw(f * 0.5))) + rng.normal(0, 1, len(t)) * np.exp(-t * 4)
+write("jumpscare", sig * env(len(t), 0.003, 0.4), peak=0.95)
+
+# Vanish: reversed whoosh
+t = t_axis(0.8)
+wh = lowpass(rng.normal(0, 1, len(t)), 10) * np.linspace(0, 1, len(t)) ** 3
+wh[-int(0.05 * SR):] *= np.linspace(1, 0, int(0.05 * SR))
+write("vanish", wh, peak=0.6)
+
+# Hound growls: low rumbling, rough amplitude modulation
+for i, f0 in ((1, 70), (2, 58)):
+    t = t_axis(1.4)
+    rough = 0.6 + 0.4 * np.sin(2 * np.pi * (25 + 10 * rng.random()) * t)
+    g = (np.sin(2 * np.pi * f0 * t) + 0.5 * np.sin(2 * np.pi * f0 * 2.02 * t)) * rough
+    g += lowpass(rng.normal(0, 1, len(t)), 20) * 0.5 * rough
+    write(f"hound_growl_{i}", np.tanh(2 * g) * env(len(t), 0.08, 0.4), peak=0.8)
+
+# Party Guest giggles: high, chirpy "hehehe" bursts
+for i, f0 in ((1, 900), (2, 1050)):
+    t = t_axis(0.9)
+    sig = np.zeros(len(t))
+    for k in range(4):
+        a = int((0.05 + k * 0.17) * SR)
+        tt = t_axis(0.11)
+        sig[a:a + len(tt)] += np.sin(2 * np.pi * (f0 + 150 * np.sin(2 * np.pi * 30 * tt)) * tt) * np.sin(np.linspace(0, np.pi, len(tt)))
+    sig += lowpass(rng.normal(0, 1, len(t)), 3) * 0.08 * (sig != 0)
+    write(f"giggle_{i}", sig, peak=0.55)
+
+# Nightmare arrival: deep boom + rising reversed breath
+t = t_axis(2.5)
+boom = np.sin(2 * np.pi * (40 - 10 * t) * t) * np.exp(-t * 1.5)
+breath = lowpass(rng.normal(0, 1, len(t)), 15) * (t / t[-1]) ** 2 * 0.6
+write("nightmare_arrive", boom + breath, peak=0.9)
+
+# Pager beep: two-tone
+t = t_axis(0.5)
+beep = np.where(t < 0.18, np.sin(2 * np.pi * 2000 * t), 0) + np.where((t > 0.25) & (t < 0.43), np.sin(2 * np.pi * 2600 * t), 0)
+write("pager_beep", np.sign(beep) * 0.3 * (beep != 0), peak=0.5)

@@ -453,3 +453,207 @@ heyes[11, 9:11] = heyes[11, 13:15] = (255, 40, 30, 255)
 hk[11, 9:11, :3] = hk[11, 13:15, :3] = (255, 40, 30)
 save(hk, "textures/entity/hollow.png")
 save(heyes, "textures/entity/hollow_eyes.png")
+
+
+# ================================ v0.4: THRESHOLD ================================
+from PIL import ImageDraw
+
+rng = np.random.default_rng(777)
+
+
+def biped_skin(base, face, noise_amt=6):
+    """64x64 skin in the classic biped layout, filled with one cloth/skin color + face patch."""
+    img = np.zeros((64, 64, 4), float)
+    img[0:32, :, :3] = np.array(base) + rng.normal(0, noise_amt, (32, 64, 1))
+    img[0:32, :, 3] = 255
+    img[0:16, 32:64, 3] = 0  # hat layer transparent
+    img[8:16, 8:16, :3] = face
+    return img
+
+
+# Lurker: tall grey, faceless (just a smooth blank face with faint hollows)
+lk = biped_skin((92, 92, 98), (128, 126, 128))
+lk[10:12, 9:11, :3] -= 30
+lk[10:12, 13:15, :3] -= 30
+lke = np.zeros((64, 64, 4))
+lke[11, 9] = lke[11, 14] = (120, 120, 130, 255)  # barely-there glint
+save(lk, "textures/entity/lurker.png"); save(lke, "textures/entity/lurker_eyes.png")
+
+# Party Guest: bright yellow body, painted black smile and dot eyes
+pg = biped_skin((236, 204, 40), (246, 216, 52), 4)
+pg[10, 10, :3] = pg[10, 13, :3] = (20, 20, 20)
+pg[13, 9:15, :3] = (20, 20, 20)
+pg[12, 9, :3] = pg[12, 14, :3] = (20, 20, 20)
+pg[16:32, 16:40, :3] -= 15
+pge = np.zeros((64, 64, 4))
+save(pg, "textures/entity/party_guest.png"); save(pge, "textures/entity/party_guest_eyes.png")
+
+# Nightmare: smoky black-violet, violet eyes and a wide mouth
+nm = biped_skin((18, 12, 26), (24, 16, 34), 9)
+nm[13:15, 9:15, :3] = (60, 10, 80)
+nme = np.zeros((64, 64, 4))
+nme[11, 9:11] = nme[11, 13:15] = (190, 90, 255, 255)
+nme[14, 10:14] = (120, 40, 180, 255)
+save(nm, "textures/entity/nightmare.png"); save(nme, "textures/entity/nightmare_eyes.png")
+
+# Hound (quadruped layout, 64x32): mangy dark fur all over, red eyes, teeth
+hd = np.zeros((32, 64, 4), float)
+hd[..., :3] = np.array((44, 38, 34)) + rng.normal(0, 10, (32, 64, 1))
+hd[..., 3] = 255
+hd[11, 9:11, :3] = hd[11, 13:15, :3] = (200, 20, 20)
+hd[14, 9:15, :3] = (220, 214, 200)
+hd[14, 10, :3] = hd[14, 12, :3] = (40, 10, 10)
+hde = np.zeros((32, 64, 4))
+hde[11, 9:11] = hde[11, 13:15] = (255, 30, 30, 255)
+save(hd, "textures/entity/hound.png"); save(hde, "textures/entity/hound_eyes.png")
+
+# Wanderer (villager layout, 64x64): hooded dark-brown cloak, pale tired face
+wd = np.zeros((64, 64, 4), float)
+wd[..., :3] = np.array((78, 60, 44)) + rng.normal(0, 7, (64, 64, 1))
+wd[..., 3] = 255
+wd[0:18, 32:64, 3] = 0             # hat layer off
+wd[47:64, 30:62, 3] = 0            # hat rim off
+wd[8:18, 8:16, :3] = (196, 170, 140)   # face
+wd[11, 9:11, :3] = wd[11, 13:15, :3] = (40, 30, 30)
+wd[14:16, 9:15, :3] = (120, 96, 80)    # stubble
+wd[0:8, 8:16, :3] = (60, 46, 34)       # hood top
+wd[0:4, 24:32, :3] = (180, 150, 120)   # nose
+save(wd, "textures/entity/wanderer.png")
+
+# Smiler (32x32, additive: black = invisible)
+sm = Image.new("RGBA", (32, 32), (0, 0, 0, 255))
+d = ImageDraw.Draw(sm)
+d.ellipse((7, 7, 12, 11), fill=(255, 255, 240, 255)); d.ellipse((20, 7, 25, 11), fill=(255, 255, 240, 255))
+d.chord((3, 6, 29, 28), 15, 165, fill=(255, 255, 235, 255))
+for x in range(5, 28, 3):
+    d.line((x, 17, x, 27), fill=(0, 0, 0, 255))
+d.line((4, 21, 28, 21), fill=(0, 0, 0, 255))
+sm.save(os.path.join(ROOT, "textures/entity/smiler.png")); print("wrote textures/entity/smiler.png")
+
+
+# Jumpscare faces (256x256)
+def jumpscare(name, bg, draw_fn):
+    im = Image.new("RGBA", (256, 256), bg)
+    draw_fn(ImageDraw.Draw(im))
+    arr = np.array(im).astype(float)
+    arr[..., :3] += rng.normal(0, 18, (256, 256, 1))
+    save(arr, f"textures/gui/jumpscare_{name}.png")
+
+
+def smiler_face(d):
+    d.ellipse((50, 60, 100, 100), fill=(255, 255, 230)); d.ellipse((156, 60, 206, 100), fill=(255, 255, 230))
+    d.ellipse((68, 72, 82, 90), fill=(0, 0, 0)); d.ellipse((174, 72, 188, 90), fill=(0, 0, 0))
+    d.chord((20, 50, 236, 240), 15, 165, fill=(255, 255, 230))
+    for x in range(30, 230, 18):
+        d.line((x, 150, x, 236), fill=(10, 0, 0), width=4)
+    d.line((26, 190, 230, 190), fill=(10, 0, 0), width=4)
+
+
+def lurker_face(d):
+    d.ellipse((40, 10, 216, 250), fill=(150, 148, 150))
+    d.ellipse((70, 80, 115, 130), fill=(20, 20, 22)); d.ellipse((141, 80, 186, 130), fill=(20, 20, 22))
+    d.ellipse((100, 170, 156, 230), fill=(10, 10, 12))
+
+
+def nightmare_face(d):
+    for _ in range(40):
+        x, y = rng.integers(0, 256, 2)
+        r = rng.integers(20, 70)
+        d.ellipse((x - r, y - r, x + r, y + r), fill=(30, 10, 44))
+    d.polygon([(50, 70), (115, 110), (55, 120)], fill=(200, 110, 255))
+    d.polygon([(206, 70), (141, 110), (201, 120)], fill=(200, 110, 255))
+    d.ellipse((70, 150, 186, 250), fill=(0, 0, 0))
+    d.ellipse((90, 165, 166, 235), fill=(90, 20, 120))
+
+
+jumpscare("smiler", (0, 0, 0, 255), smiler_face)
+jumpscare("lurker", (30, 30, 32, 255), lurker_face)
+jumpscare("nightmare", (8, 2, 12, 255), nightmare_face)
+
+# Camera static frames (alpha comes from the shader)
+for i in range(4):
+    v = rng.integers(0, 256, (128, 128)).astype(float)
+    v[rng.integers(0, 128, 6), :] = 255                      # bright streak lines
+    fr = np.zeros((128, 128, 4))
+    fr[..., 0] = fr[..., 1] = fr[..., 2] = v
+    fr[..., 3] = 255
+    save(fr, f"textures/gui/static_{i}.png")
+
+# Parking Deep blocks
+asp = tex((46, 46, 48), 7)
+for _ in range(20):
+    y, x = rng.integers(0, 16, 2)
+    asp[y, x] += 25
+save(asp, "textures/block/asphalt.png")
+pa = tex((222, 210, 150), 8)
+for _ in range(25):
+    y, x = rng.integers(0, 16, 2)
+    pa[y, x] = (60, 60, 60)  # worn paint
+save(pa, "textures/block/painted_asphalt.png")
+sl = tex((80, 50, 20), 3)
+sl[2:14, 2:14] = (255, 170, 60); sl[4:12, 4:12] = (255, 205, 120)
+save(sl, "textures/block/sodium_lamp.png")
+
+# Hotel Vacancy blocks
+hc = tex((120, 22, 28), 5)
+for y in range(16):
+    for x in range(16):
+        if (x + y) % 8 == 0 or (x - y) % 8 == 0:
+            hc[y, x] = (178, 140, 60)     # gold diamond lattice
+save(hc, "textures/block/hotel_carpet.png")
+hw = tex((96, 24, 32), 4)
+for x in (3, 4, 11, 12):
+    hw[:, x] = (150, 110, 50)
+hw[11:16, :] = np.array((70, 44, 28)) + rng.normal(0, 4, (5, 16, 1))   # wood wainscot
+hw[11, :] = (110, 76, 44)
+save(hw, "textures/block/hotel_wallpaper.png")
+wl2 = tex((110, 80, 30), 3)
+wl2[3:13, 3:13] = (255, 214, 140); wl2[5:11, 5:11] = (255, 236, 190)
+save(wl2, "textures/block/warm_lamp.png")
+
+# TRC Supply Terminal
+ts = tex((70, 74, 80), 3)
+ts[0, :] = ts[15, :] = ts[:, 0] = ts[:, 15] = (40, 42, 46)
+save(ts, "textures/block/terminal_side.png")
+save(ts.copy(), "textures/block/terminal_top.png")
+tf = ts.copy()
+tf[2:9, 2:14] = (14, 30, 18)
+tf[3, 3:7] = tf[5, 3:10] = tf[7, 3:8] = (90, 240, 120)    # text lines
+tf[3, 9:13] = (255, 190, 60)                              # "TRC" label
+tf[10:14, 3:13] = (40, 42, 46)                            # keypad
+for x in range(4, 13, 2):
+    tf[11, x] = tf[13, x] = (150, 150, 150)
+save(tf, "textures/block/terminal_front.png")
+
+# Items
+pager = sprite([
+    "................", "................", "....kkkkkkkk....", "...kmmmmmmmmk...", "...kgggggggmk...",
+    "...kgGGgGgGmk...", "...kgggggggmk...", "...kmmmmmmmmk...", "...kmrmmmbmmk...", "...kmmmmmmmmk...",
+    "...kmmmmmmmmk...", "....kkkkkkkk....", "................", "................", "................", "................"],
+    {"k": (20, 20, 22, 255), "m": (50, 52, 56, 255), "g": (30, 70, 40, 255), "G": (110, 255, 140, 255),
+     "r": (220, 50, 50, 255), "b": (180, 180, 190, 255)})
+save(pager, "textures/item/deployment_pager.png")
+folder = sprite([
+    "................", "................", "..yyyy..........", "..yyyyyyyyyyyy..", "..ywwwwwwwwwwy..",
+    "..ywllllllllwy..", "..ywwwwwwwwwwy..", "..ywllllllwwwy..", "..ywwwwwwwwwwy..", "..ywlllllllwwy..",
+    "..ywwwwwwrrrwy..", "..ywwwwwwrRrwy..", "..yyyyyyyyyyyy..", "................", "................", "................"],
+    {"y": (196, 160, 90, 255), "w": (236, 230, 214, 255), "l": (110, 110, 120, 255), "r": (180, 40, 40, 255), "R": (230, 80, 70, 255)})
+save(folder, "textures/item/mission_briefing.png")
+chit = sprite([
+    "................", "................", "................", "................", ".oooooooooooooo.",
+    ".oyyyyyyyyyyyyo.", ".oyykkykkykkyyo.", ".oyyyyyyyyyyyyo.", ".oyykkkkkkkyyyo.", ".oyyyyyyyyyyyyo.",
+    ".oooooooooooooo.", "................", "................", "................", "................", "................"],
+    {"o": (150, 110, 30, 255), "y": (240, 200, 80, 255), "k": (90, 60, 20, 255)})
+save(chit, "textures/item/pay_chit.png")
+dc_ = sprite([
+    "................", ".....bbbbbb.....", "...bb.w..w.bb...", "..b..w.ww.w..b..", "..b.w..ww..w.b..",
+    ".b..wwwwwwww..b.", ".b.w...ww...w.b.", ".b.w..wpww..w.b.", ".b..wwwwwwww..b.", "..b.w..ww..w.b..",
+    "..b..w.ww.w..b..", "...bb.w..w.bb...", ".....bbbbbb.....", "....f..f..f.....", "....F..F..F.....", "....F.....F....."],
+    {"b": (130, 90, 50, 255), "w": (220, 220, 230, 255), "p": (120, 200, 255, 255), "f": (90, 60, 40, 255), "F": (180, 180, 200, 255)})
+save(dc_, "textures/item/dreamcatcher.png")
+pills = sprite([
+    "................", "................", ".....wwwwww.....", ".....wwwwww.....", "....kkkkkkkk....",
+    "....koooooook...", "....owwwwwwo....", "....owllllwo....", "....owwwwwwo....", "....owllllwo....",
+    "....owwwwwwo....", "....oooooooo....", "....oooooooo....", "....kkkkkkkk....", "................", "................"],
+    {"w": (240, 240, 240, 255), "k": (150, 70, 20, 255), "o": (230, 120, 30, 255), "l": (120, 120, 130, 255)})
+save(pills, "textures/item/calm_pills.png")

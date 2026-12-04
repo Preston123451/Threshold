@@ -1,9 +1,8 @@
 package com.backroomsmod.sanity;
 
 import com.backroomsmod.BackroomsMod;
-import com.backroomsmod.entity.HollowEntity;
+import com.backroomsmod.entity.SanityDrainer;
 import com.backroomsmod.entity.SeatEntity;
-import com.backroomsmod.entity.StalkerEntity;
 import com.backroomsmod.item.FlashlightItem;
 import com.backroomsmod.world.BackroomsLevel;
 import com.backroomsmod.world.ModWorldgen;
@@ -92,11 +91,12 @@ public final class Sanity {
             boolean flashlight = !FlashlightItem.litStack(player).isEmpty();
             if (light < 5 && !flashlight) delta -= 0.6f;
             else if (light >= 12) delta += 0.05f;
-            if (!world.getEntitiesByClass(StalkerEntity.class, player.getBoundingBox().expand(16), e -> true).isEmpty()) {
-                delta -= 0.8f;
-            }
-            if (!world.getEntitiesByClass(HollowEntity.class, player.getBoundingBox().expand(24), e -> true).isEmpty()) {
-                delta -= 1.2f;
+            for (var entity : world.getOtherEntities(player, player.getBoundingBox().expand(24),
+                    e -> e instanceof SanityDrainer)) {
+                SanityDrainer drainer = (SanityDrainer) entity;
+                if (entity.squaredDistanceTo(player) <= drainer.drainRadius() * drainer.drainRadius()) {
+                    delta -= drainer.sanityDrain();
+                }
             }
             if (level == BackroomsLevel.LEVEL2) delta -= 0.1f; // heat, noise, no room to breathe
             if (player.getVehicle() instanceof SeatEntity) delta += 0.5f;

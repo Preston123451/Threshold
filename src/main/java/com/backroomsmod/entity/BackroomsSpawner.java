@@ -1,0 +1,100 @@
+package com.backroomsmod.entity;
+
+import com.backroomsmod.item.FlashlightItem;
+import com.backroomsmod.world.BackroomsLevel;
+import com.backroomsmod.world.LevelTransitions;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.SpawnReason;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.LightType;
+
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * Spawns the Backrooms' inhabitants around players, per level. At most one of each kind
+ * near a player at a time; hostile ones wait until you've been in a level for 45 seconds.
+ */
+public final class BackroomsSpawner {
+    private static final int CHECK_INTERVAL = 100;
+    private static final int SAFE_TICKS_AFTER_ARRIVAL = 20 * 45;
+
+    private enum Where { BEHIND, ANYWHERE, DARK }
+
+    private record Rule(EntityType<? extends MobEntity> type, Set<BackroomsLevel> levels, float chance,
+                        Where where, double minDist, double maxDist, boolean hostile, float heightOffset) {}
+
+    private static final BackroomsLevel L0 = BackroomsLevel.LEVEL0, L1 = BackroomsLevel.LEVEL1, L2 = BackroomsLevel.LEVEL2,
+            POOL = BackroomsLevel.POOLROOMS, PARK = BackroomsLevel.PARKING, HOTEL = BackroomsLevel.HOTEL;
+
+    private static List<Rule> rules() {
+        return List.of(
+                new Rule(ModEntities.STALKER, EnumSet.of(L0, L1, L2, PARK, HOTEL), 0.15f, Where.BEHIND, 16, 32, true, 0),
+                new Rule(ModEntities.SMILER, EnumSet.of(L0, L1, L2, PARK, HOTEL), 0.35f, Where.DARK, 12, 22, true, 1.2f),
+                new Rule(ModEntities.HOUND, EnumSet.of(L1, L2, PARK), 0.10f, Where.ANYWHERE, 20, 36, true, 0),
+                new Rule(ModEntities.LURKER, EnumSet.of(L0, L1, L2, PARK, HOTEL), 0.05f, Where.BEHIND, 20, 30, true, 0),
+                new Rule(ModEntities.PARTY_GUEST, EnumSet.of(L0, HOTEL), 0.05f, Where.ANYWHERE, 16, 28, true, 0),
+                new Rule(ModEntities.WANDERER, EnumSet.of(POOL, HOTEL, L1), 0.06f, Where.ANYWHERE, 12, 24, false, 0));
+    }
+
+    private static List<Rule> RULES;
+
+    public static void init() {
+        ServerTickEvents.END_WORLD_TICK.register(BackroomsSpawner::tick);
+    }
+
+    private static void tick(ServerWorld world) {
+        if (world.getTime() % CHECK_INTERVAL != 0) return;
+        BackroomsLevel level = BackroomsLevel.of(world);
+        if (level == null || level == BackroomsLevel.RUN) return;
+        if (RULES == null) RULES = rules();
+        for (ServerPlayerEntity player : world.getPlayers()) {
+            if (player.isSpectator() || player.isCreative()) continue;
+            boolean settled = LevelTransitions.ticksSinceArrival(player) >= SAFE_TICKS_AFTER_ARRIVAL;
+            for (Rule rule : RULES) {
+                if (!rule.levels.contains(level) || (rule.hostile && !settled)) continue;
+                if (world.random.nextFloat() > rule.chance) continue;
+                if (rule.where == Where.DARK && !inDark(world, player)) continue;
+                if (!world.getEntitiesByType(rule.type, player.getBoundingBox().expand(64, 16, 64), e -> true).isEmpty()) continue;
+                trySpawn(world, player, level, rule);
+            }
+        }
+    }
+
+    private static boolean inDark(ServerWorld world, ServerPlayerEntity player) {
+        return world.getLightLevel(LightType.BLOCK, BlockPos.ofFloored(player.getEyePos())) < 6
+                && FlashlightItem.litStack(player).isEmpty();
+    }
+
+    private static void trySpawn(ServerWorld world, ServerPlayerEntity player, BackroomsLevel level, Rule rule) {
+        Vec3d look = player.getRotationVec(1f);
+        Vec3d flatLook = new Vec3d(look.x, 0, look.z).normalize();
+        for (int attempt = 0; attempt < 30; attempt++) {
+            double angle = world.random.nextDouble() * Math.PI * 2;
+            double dist = rule.minDist + world.random.nextDouble() * (rule.maxDist - rule.minDist);
+            int x = (int) Math.floor(player.getX() + Math.cos(angle) * dist);
+            int z = (int) Math.floor(player.getZ() + Math.sin(angle) * dist);
+            if (rule.where == Where.BEHIND) {
+                Vec3d dir = new Vec3d(x - player.getX(), 0, z - player.getZ()).normalize();
+                if (dir.dotProduct(flatLook) > -0.2) continue;
+            }
+            if (!level.isWalkable(x, z)) continue;
+            BlockPos pos = new BlockPos(x, level.spawnY, z);
+            if (rule.where == Where.DARK && world.getLightLevel(LightType.BLOCK, pos.up()) >= 4) continue;
+            MobEntity mob = rule.type.create(world);
+            if (mob == null) return;
+            mob.refreshPositionAndAngles(x + 0.5, level.spawnY + rule.heightOffset, z + 0.5, world.random.nextFloat() * 360f, 0f);
+            mob.initialize(world, world.getLocalDifficulty(pos), SpawnReason.EVENT, null);
+            world.spawnEntity(mob);
+            return;
+        }
+    }
+
+    private BackroomsSpawner() {}
+}

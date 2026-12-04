@@ -1,12 +1,17 @@
 package com.backroomsmod.client;
 
 import com.backroomsmod.BackroomsMod;
+import com.backroomsmod.entity.HoundEntity;
+import com.backroomsmod.entity.Jumpscares;
 import com.backroomsmod.entity.ModEntities;
+import com.backroomsmod.entity.WandererEntity;
 import com.backroomsmod.item.FlashlightItem;
+import com.backroomsmod.item.FlashlightToggle;
 import com.backroomsmod.item.ModItems;
 import com.backroomsmod.sanity.SanityPayload;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
@@ -15,28 +20,115 @@ import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.item.ModelPredicateProviderRegistry;
 import net.minecraft.client.model.Dilation;
 import net.minecraft.client.model.TexturedModelData;
+import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.render.entity.EmptyEntityRenderer;
+import net.minecraft.client.render.entity.EntityRendererFactory;
+import net.minecraft.client.render.entity.MobEntityRenderer;
 import net.minecraft.client.render.entity.model.BipedEntityModel;
 import net.minecraft.client.render.entity.model.EntityModelLayer;
+import net.minecraft.client.render.entity.model.EntityModelLayers;
+import net.minecraft.client.render.entity.model.PigEntityModel;
+import net.minecraft.client.render.entity.model.QuadrupedEntityModel;
+import net.minecraft.client.render.entity.model.VillagerResemblingModel;
+import net.minecraft.client.util.InputUtil;
+import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
+import net.minecraft.util.Identifier;
+import org.lwjgl.glfw.GLFW;
 
 public class BackroomsClient implements ClientModInitializer {
     public static final EntityModelLayer STALKER_LAYER = new EntityModelLayer(BackroomsMod.id("stalker"), "main");
+    public static final EntityModelLayer HOUND_LAYER = new EntityModelLayer(BackroomsMod.id("hound"), "main");
+
+    private static KeyBinding flashlightKey;
+    private static KeyBinding staticKey;
 
     @Override
     public void onInitializeClient() {
+        ThresholdConfig.load();
+
         EntityModelLayerRegistry.registerModelLayer(STALKER_LAYER,
                 () -> TexturedModelData.of(BipedEntityModel.getModelData(Dilation.NONE, 0f), 64, 64));
+        EntityModelLayerRegistry.registerModelLayer(HOUND_LAYER,
+                () -> TexturedModelData.of(QuadrupedEntityModel.getModelData(8, Dilation.NONE), 64, 32));
+
         EntityRendererRegistry.register(ModEntities.STALKER, ctx -> new StalkerRenderer<>(ctx, "stalker", 0.85f, 1.3f));
         EntityRendererRegistry.register(ModEntities.HOLLOW, ctx -> new StalkerRenderer<>(ctx, "hollow", 0.75f, 1.12f));
+        EntityRendererRegistry.register(ModEntities.LURKER, ctx -> new StalkerRenderer<>(ctx, "lurker", 0.65f, 1.4f));
+        EntityRendererRegistry.register(ModEntities.PARTY_GUEST, ctx -> new StalkerRenderer<>(ctx, "party_guest", 1.0f, 1.0f));
+        EntityRendererRegistry.register(ModEntities.NIGHTMARE, ctx -> new StalkerRenderer<>(ctx, "nightmare", 0.95f, 1.25f));
+        EntityRendererRegistry.register(ModEntities.SMILER, SmilerRenderer::new);
+        EntityRendererRegistry.register(ModEntities.HOUND, HoundRenderer::new);
+        EntityRendererRegistry.register(ModEntities.WANDERER, WandererRenderer::new);
         EntityRendererRegistry.register(ModEntities.SEAT, EmptyEntityRenderer::new);
 
         ModelPredicateProviderRegistry.register(ModItems.FLASHLIGHT, BackroomsMod.id("on"),
                 (stack, world, entity, seed) -> FlashlightItem.isOn(stack) ? 1f : 0f);
 
+        flashlightKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.backrooms.flashlight",
+                InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_G, "category.backrooms"));
+        staticKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.backrooms.toggle_static",
+                InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_K, "category.backrooms"));
+
         ClientPlayNetworking.registerGlobalReceiver(SanityPayload.ID,
                 (payload, context) -> SanityHud.sanity = payload.sanity());
+        ClientPlayNetworking.registerGlobalReceiver(Jumpscares.Payload.ID,
+                (payload, context) -> JumpscareOverlay.trigger(payload.kind()));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> SanityHud.sanity = 100f);
+
+        HudRenderCallback.EVENT.register(Bodycam::render);
         HudRenderCallback.EVENT.register(SanityHud::render);
-        ClientTickEvents.END_CLIENT_TICK.register(Hallucinations::tick);
+        HudRenderCallback.EVENT.register(JumpscareOverlay::render);
+
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            while (flashlightKey.wasPressed()) {
+                if (client.player != null) ClientPlayNetworking.send(FlashlightToggle.Payload.INSTANCE);
+            }
+            while (staticKey.wasPressed()) {
+                ThresholdConfig.cameraStatic = !ThresholdConfig.cameraStatic;
+                ThresholdConfig.save();
+                if (client.player != null) {
+                    client.player.sendMessage(Text.translatable(ThresholdConfig.cameraStatic
+                            ? "message.backrooms.static_on" : "message.backrooms.static_off").formatted(Formatting.GRAY), true);
+                }
+            }
+            Hallucinations.tick(client);
+            Bodycam.tick(client);
+            JumpscareOverlay.tick();
+        });
+    }
+
+    /** Low, long-bodied hound built on the quadruped model. */
+    static class HoundRenderer extends MobEntityRenderer<HoundEntity, PigEntityModel<HoundEntity>> {
+        private static final Identifier TEXTURE = BackroomsMod.id("textures/entity/hound.png");
+
+        HoundRenderer(EntityRendererFactory.Context ctx) {
+            super(ctx, new PigEntityModel<>(ctx.getPart(HOUND_LAYER)), 0.6f);
+        }
+
+        @Override
+        protected void scale(HoundEntity entity, MatrixStack matrices, float tickDelta) {
+            matrices.scale(1.1f, 1.0f, 1.5f);
+        }
+
+        @Override
+        public Identifier getTexture(HoundEntity entity) {
+            return TEXTURE;
+        }
+    }
+
+    /** Hooded survivor, villager-shaped. */
+    static class WandererRenderer extends MobEntityRenderer<WandererEntity, VillagerResemblingModel<WandererEntity>> {
+        private static final Identifier TEXTURE = BackroomsMod.id("textures/entity/wanderer.png");
+
+        WandererRenderer(EntityRendererFactory.Context ctx) {
+            super(ctx, new VillagerResemblingModel<>(ctx.getPart(EntityModelLayers.WANDERING_TRADER)), 0.5f);
+        }
+
+        @Override
+        public Identifier getTexture(WandererEntity entity) {
+            return TEXTURE;
+        }
     }
 }

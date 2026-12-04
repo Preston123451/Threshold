@@ -1,0 +1,7 @@
+{
+  "type": "backrooms:parking",
+  "generator": {
+    "type": "backrooms:parking",
+    "biome": "backrooms:parking"
+  }
+}

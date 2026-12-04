@@ -1,4 +1,6 @@
-# Backrooms Mod — Roadmap
+# THRESHOLD — Roadmap
+
+*A Backrooms mod. You work for Threshold Recovery Corp. (TRC): they send you in with a bodycam, you get footage, get out, get paid — then survive the nightmares.*
 
 Fabric, Minecraft 1.21.x. Check things off as they're done. Add ideas anywhere —
 the **Ideas inbox** at the bottom is for anything not sorted yet.
@@ -40,13 +42,27 @@ the **Ideas inbox** at the bottom is for anything not sorted yet.
 - [x] Rare offices (desks, CRT monitors, office chairs you can sit in, filing cabinets) + lone chairs
 
 ## v0.4 — Entities
-- [ ] Smiler — glowing grin in dark areas, attacks if light goes out
-- [ ] Hound — fast chaser, hears sprinting
+- [x] Smiler — glowing grin in dark areas, attacks if light goes out
+- [x] Hound — fast chaser, hears sprinting
 - [x] Hollow — the Level ! chaser (added in v0.3)
-- [ ] Lurker — only moves when you aren't looking
-- [ ] Partygoer-style entity (balloons, party level)
-- [ ] Friendly wanderer / trader (trades Almond Water, batteries)
-- [ ] Entity sounds + jumpscares (toggleable in config)
+- [x] Lurker — faceless watcher; attacks sanity, creeps closer when you look away (Stalker already does the statue thing)
+- [x] Party Guest — friendly until you hit it or let it get too close
+- [x] Friendly wanderer / trader (trades Almond Water, batteries)
+- [x] Entity sounds + jumpscares (toggleable: config/threshold.properties)
+
+## v0.4b — THRESHOLD (added by request)
+- [x] Name: THRESHOLD / Threshold Recovery Corp.
+- [x] Bodycam: REC overlay, timestamp, battery readout, handheld camera shake
+- [x] Flashlight on G (clipped to the bodycam: works from anywhere in inventory)
+- [x] Optional camera static (K to toggle, or config)
+- [x] Company: starter kit, Field Briefing, Deployment Pager sends you in
+- [x] Debrief + pay chits for levels surveyed and entities caught on footage
+- [x] TRC Supply Terminal shop (chits -> gear, Dreamcatcher, Calm Pills)
+- [x] Nightmares: once you've escaped, one hunts you every night; 3 grabs = dragged back in
+- [x] New levels: Parking Deep, Hotel Vacancy
+- [ ] Contracts: specific jobs from TRC ("film a Hound", "reach the Poolrooms") for bonus pay
+- [ ] Employee rank / promotions that unlock better gear at the terminal
+- [ ] Nightmare variants that get worse the more deployments you've survived
 
 ## v0.5 — Polish
 - [ ] Custom textures for everything (no placeholders)
@@ -76,15 +92,15 @@ the **Ideas inbox** at the bottom is for anything not sorted yet.
 
 ## v0.8 — Custom levels (original)
 - [ ] Level "Blue Hour" — endless empty school hallways at dusk, lockers, distant bell
-- [ ] Level "Parking Deep" — infinite multi-floor parking garage, car alarms, sodium lights
+- [x] Level "Parking Deep" — infinite parking garage, car alarms, sodium lights (one floor for now)
 - [ ] Level "Closing Time" — dead mall, dark storefronts, escalators going nowhere, muzak
-- [ ] Level "Hotel Vacancy" — carpeted hotel corridors with door numbers that don't make sense
+- [x] Level "Hotel Vacancy" — carpeted hotel corridors, dark rooms, some doors lead to other levels
 - [ ] Level "Static Office" — cubicle farm, CRT monitors showing your own back
 - [ ] Level "Drained" — empty pool complex, dry tiles, a single pool that's way too deep
 
 ## v0.9 — Footage-inspired levels (YouTube found-footage style)
 Original designs inspired by the general look of popular Backrooms videos — not copies of any one series.
-- [ ] VHS camcorder item: found-footage overlay (scanlines, timestamp, REC dot, tracking glitches)
+- [x] Found-footage overlay (scanlines, timestamp, REC dot, tracking glitches) — built into the bodycam
 - [ ] Research facility level — sterile corridors, glass observation rooms, abandoned lab equipment, warning signs
 - [ ] Office complex level — grey cubicles, humming vending machines, stair wells that loop
 - [ ] Classic pool rooms — white tile, warm light from nowhere, water that echoes

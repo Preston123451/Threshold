@@ -55,6 +55,23 @@ public final class ModBlocks {
     public static final Block EMERGENCY_LIGHT = register("emergency_light",
             new Block(structure(MapColor.RED, BlockSoundGroup.GLASS).luminance(s -> 11)));
 
+    // --- Parking Deep ---
+    public static final Block ASPHALT = register("asphalt", new Block(structure(MapColor.BLACK, BlockSoundGroup.STONE)));
+    public static final Block PAINTED_ASPHALT = register("painted_asphalt", new Block(structure(MapColor.BLACK, BlockSoundGroup.STONE)));
+    public static final Block SODIUM_LAMP = register("sodium_lamp",
+            new Block(structure(MapColor.ORANGE, BlockSoundGroup.GLASS).luminance(s -> 12)));
+
+    // --- Hotel Vacancy ---
+    public static final Block HOTEL_CARPET = register("hotel_carpet", new Block(structure(MapColor.DARK_RED, BlockSoundGroup.WOOL)));
+    public static final Block HOTEL_WALLPAPER = register("hotel_wallpaper", new Block(structure(MapColor.DARK_RED, BlockSoundGroup.WOOD)));
+    public static final Block WARM_LAMP = register("warm_lamp",
+            new Block(structure(MapColor.YELLOW, BlockSoundGroup.GLASS).luminance(s -> 11)));
+
+    // --- Company ---
+    public static final Block SUPPLY_TERMINAL = register("supply_terminal",
+            new SupplyTerminalBlock(AbstractBlock.Settings.create().mapColor(MapColor.IRON_GRAY)
+                    .strength(3.0f).sounds(BlockSoundGroup.METAL).luminance(s -> 5)));
+
     // --- Between levels ---
     public static final Block EXIT_DOOR = register("exit_door",
             new ExitDoorBlock(structure(MapColor.IRON_GRAY, BlockSoundGroup.METAL)

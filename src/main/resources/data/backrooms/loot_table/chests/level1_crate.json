@@ -67,6 +67,25 @@
           "weight": 2
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:pay_chit",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:calm_pills",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 5
+        }
+      ]
     }
   ]
 }

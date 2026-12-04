@@ -12,7 +12,7 @@ import net.minecraft.util.TypedActionResult;
 import net.minecraft.world.World;
 
 /**
- * Right-click to switch on/off. The durability bar is the battery: it drains while on and is
+ * Right-click (or press G with it anywhere in your inventory) to switch on/off. The durability bar is the battery: it drains while on and is
  * recharged with a Battery. The actual light is placed by {@link FlashlightLights}.
  */
 public class FlashlightItem extends Item {
@@ -26,11 +26,19 @@ public class FlashlightItem extends Item {
                 && stack.getDamage() < stack.getMaxDamage();
     }
 
-    /** The switched-on flashlight the player is holding, or EMPTY. */
+    /** A switched-on flashlight anywhere on the player (it's clipped to the bodycam), or EMPTY. */
     public static ItemStack litStack(PlayerEntity player) {
-        if (isOn(player.getMainHandStack())) return player.getMainHandStack();
-        if (isOn(player.getOffHandStack())) return player.getOffHandStack();
+        var inv = player.getInventory();
+        for (int i = 0; i < inv.size(); i++) {
+            if (isOn(inv.getStack(i))) return inv.getStack(i);
+        }
         return ItemStack.EMPTY;
+    }
+
+    public static void setOn(PlayerEntity player, ItemStack stack, boolean on) {
+        stack.set(ModComponents.FLASHLIGHT_ON, on);
+        player.getWorld().playSound(null, player.getBlockPos(), SoundEvents.BLOCK_LEVER_CLICK, SoundCategory.PLAYERS,
+                0.5f, on ? 1.5f : 1.1f);
     }
 
     @Override
@@ -44,8 +52,11 @@ public class FlashlightItem extends Item {
             return TypedActionResult.fail(stack);
         }
         boolean on = !stack.getOrDefault(ModComponents.FLASHLIGHT_ON, false);
-        stack.set(ModComponents.FLASHLIGHT_ON, on);
-        world.playSound(null, user.getBlockPos(), SoundEvents.BLOCK_LEVER_CLICK, SoundCategory.PLAYERS, 0.5f, on ? 1.5f : 1.1f);
+        if (on) { // only one light at a time
+            ItemStack other = litStack(user);
+            if (!other.isEmpty() && other != stack) other.set(ModComponents.FLASHLIGHT_ON, false);
+        }
+        if (!world.isClient) setOn(user, stack, on);
         return TypedActionResult.success(stack, world.isClient());
     }
 

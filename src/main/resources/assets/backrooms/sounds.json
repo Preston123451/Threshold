@@ -83,5 +83,61 @@
       }
     ],
     "subtitle": "subtitles.backrooms.ambient.run.loop"
+  },
+  "ambient.parking.loop": {
+    "sounds": [
+      {
+        "name": "backrooms:parking_loop",
+        "volume": 0.7
+      }
+    ],
+    "subtitle": "subtitles.backrooms.ambient.parking.loop"
+  },
+  "ambient.hotel.loop": {
+    "sounds": [
+      {
+        "name": "backrooms:hotel_loop",
+        "volume": 0.7
+      }
+    ],
+    "subtitle": "subtitles.backrooms.ambient.hotel.loop"
+  },
+  "entity.jumpscare": {
+    "sounds": [
+      "backrooms:jumpscare"
+    ],
+    "subtitle": "subtitles.backrooms.entity.jumpscare"
+  },
+  "entity.vanish": {
+    "sounds": [
+      "backrooms:vanish"
+    ],
+    "subtitle": "subtitles.backrooms.entity.vanish"
+  },
+  "entity.hound.growl": {
+    "sounds": [
+      "backrooms:hound_growl_1",
+      "backrooms:hound_growl_2"
+    ],
+    "subtitle": "subtitles.backrooms.entity.hound.growl"
+  },
+  "entity.party_guest.giggle": {
+    "sounds": [
+      "backrooms:giggle_1",
+      "backrooms:giggle_2"
+    ],
+    "subtitle": "subtitles.backrooms.entity.party_guest.giggle"
+  },
+  "entity.nightmare.arrive": {
+    "sounds": [
+      "backrooms:nightmare_arrive"
+    ],
+    "subtitle": "subtitles.backrooms.entity.nightmare.arrive"
+  },
+  "item.pager.beep": {
+    "sounds": [
+      "backrooms:pager_beep"
+    ],
+    "subtitle": "subtitles.backrooms.item.pager.beep"
   }
 }

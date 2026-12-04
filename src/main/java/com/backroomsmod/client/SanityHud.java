@@ -36,7 +36,7 @@ public final class SanityHud {
             RenderSystem.disableBlend();
         }
 
-        int x = 8, y = 8;
+        int x = 18, y = 30;
         if (shown < 25f) { // the bar itself gets jittery
             x += client.world.random.nextInt(3) - 1;
             y += client.world.random.nextInt(3) - 1;

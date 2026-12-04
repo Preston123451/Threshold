@@ -15,7 +15,9 @@ public enum BackroomsLevel {
     LEVEL1("level1", Level1ChunkGenerator.FLOOR_Y + 1, Level1ChunkGenerator::isOpenFloor, 0.17f, 0.18f, 0.21f, 2f, 30f),
     LEVEL2("level2", Level2ChunkGenerator.FLOOR_Y + 1, Level2ChunkGenerator::isWalkable, 0.22f, 0.13f, 0.08f, 1f, 18f),
     POOLROOMS("poolrooms", PoolroomsChunkGenerator.FLOOR_Y + 1, PoolroomsChunkGenerator::isDryFloor, 0.78f, 0.86f, 0.90f, 8f, 64f),
-    RUN("run", RunChunkGenerator.FLOOR_Y + 1, RunChunkGenerator::isOpen, 0.30f, 0.03f, 0.03f, 2f, 30f);
+    RUN("run", RunChunkGenerator.FLOOR_Y + 1, RunChunkGenerator::isOpen, 0.30f, 0.03f, 0.03f, 2f, 30f),
+    PARKING("parking", ParkingChunkGenerator.FLOOR_Y + 1, ParkingChunkGenerator::isWalkable, 0.24f, 0.15f, 0.06f, 2f, 36f),
+    HOTEL("hotel", HotelChunkGenerator.FLOOR_Y + 1, HotelChunkGenerator::isWalkable, 0.16f, 0.06f, 0.05f, 2f, 26f);
 
     public interface Walkable {
         boolean test(int x, int z);

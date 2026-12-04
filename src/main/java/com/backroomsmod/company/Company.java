@@ -1,0 +1,162 @@
+package com.backroomsmod.company;
+
+import com.backroomsmod.BackroomsMod;
+import com.backroomsmod.ModSounds;
+import com.backroomsmod.block.ModBlocks;
+import com.backroomsmod.entity.Vision;
+import com.backroomsmod.item.ModItems;
+import com.backroomsmod.world.BackroomsLevel;
+import com.backroomsmod.world.LevelTransitions;
+import com.backroomsmod.world.ModWorldgen;
+import com.mojang.serialization.Codec;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.item.ItemStack;
+import net.minecraft.registry.Registries;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
+import net.minecraft.util.Identifier;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * Threshold Recovery Corp.: your employer. They hand you a kit, send you in with a pager,
+ * and pay you in chits when you get out, for every level you survey and every entity you
+ * get on bodycam footage. Getting out has a cost: something follows you home.
+ */
+public final class Company {
+    public static final AttachmentType<Boolean> KIT_GIVEN = AttachmentRegistry.<Boolean>builder()
+            .persistent(Codec.BOOL).copyOnDeath().initializer(() -> false).buildAndRegister(BackroomsMod.id("kit_given"));
+    public static final AttachmentType<Boolean> HAUNTED = AttachmentRegistry.<Boolean>builder()
+            .persistent(Codec.BOOL).copyOnDeath().initializer(() -> false).buildAndRegister(BackroomsMod.id("haunted"));
+    /** Things recorded this deployment: "level:<id>" and "film:<entity>". */
+    public static final AttachmentType<List<String>> LOG = AttachmentRegistry.<List<String>>builder()
+            .persistent(Codec.STRING.listOf()).copyOnDeath().initializer(List::of).buildAndRegister(BackroomsMod.id("deployment_log"));
+
+    private static final Map<UUID, Long> PENDING_DEPLOY = new HashMap<>();
+    private static final int DEPLOY_DELAY = 80;
+
+    public static void init() {
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) ->
+                server.execute(() -> giveKitIfNew(handler.getPlayer())));
+        ServerTickEvents.END_SERVER_TICK.register(Company::tick);
+    }
+
+    // --- kit ---------------------------------------------------------------------------------
+
+    private static void giveKitIfNew(ServerPlayerEntity player) {
+        if (player.getAttachedOrCreate(KIT_GIVEN)) return;
+        player.setAttached(KIT_GIVEN, true);
+        give(player, new ItemStack(ModItems.MISSION_BRIEFING));
+        give(player, new ItemStack(ModItems.DEPLOYMENT_PAGER));
+        give(player, new ItemStack(ModItems.FLASHLIGHT));
+        give(player, new ItemStack(ModItems.BATTERY, 2));
+        give(player, new ItemStack(ModItems.ALMOND_WATER, 2));
+        give(player, new ItemStack(ModBlocks.SUPPLY_TERMINAL));
+        player.sendMessage(Text.translatable("company.backrooms.welcome").formatted(Formatting.GOLD), false);
+    }
+
+    private static void give(ServerPlayerEntity player, ItemStack stack) {
+        if (!player.getInventory().insertStack(stack)) player.dropItem(stack, false);
+    }
+
+    // --- deployment --------------------------------------------------------------------------
+
+    /** Pager pressed: a short countdown, then insertion into Level 0. */
+    public static void requestDeployment(ServerPlayerEntity player) {
+        if (ModWorldgen.isBackrooms(player.getWorld())) {
+            player.sendMessage(Text.translatable("company.backrooms.no_signal").formatted(Formatting.GRAY), true);
+            return;
+        }
+        if (PENDING_DEPLOY.containsKey(player.getUuid())) return;
+        PENDING_DEPLOY.put(player.getUuid(), player.getServerWorld().getTime() + DEPLOY_DELAY);
+        player.sendMessage(Text.translatable("company.backrooms.deploying").formatted(Formatting.GOLD), true);
+        player.getServerWorld().playSound(null, player.getBlockPos(), ModSounds.PAGER, SoundCategory.PLAYERS, 1f, 1f);
+        player.addStatusEffect(new StatusEffectInstance(StatusEffects.NAUSEA, DEPLOY_DELAY + 40, 0, false, false));
+    }
+
+    /** A new deployment begins: clear the log. */
+    public static void startDeployment(ServerPlayerEntity player) {
+        player.setAttached(LOG, List.of());
+    }
+
+    /** Record something for the debrief. Returns true if it's new this deployment. */
+    public static boolean record(ServerPlayerEntity player, String entry) {
+        List<String> log = player.getAttachedOrCreate(LOG);
+        if (log.contains(entry)) return false;
+        List<String> updated = new ArrayList<>(log);
+        updated.add(entry);
+        player.setAttached(LOG, updated);
+        return true;
+    }
+
+    /** Out of the Backrooms: pay for the deployment, and something follows you home. */
+    public static void debrief(ServerPlayerEntity player) {
+        List<String> log = player.getAttachedOrCreate(LOG);
+        int levels = 0, footage = 0, pay = 0;
+        for (String entry : log) {
+            if (entry.startsWith("level:")) {
+                levels++;
+                String id = entry.substring(6);
+                pay += id.equals("run") ? 5 : id.equals("level0") ? 1 : 3;
+            } else if (entry.startsWith("film:")) {
+                footage++;
+                pay += 2;
+            }
+        }
+        pay = Math.max(1, pay);
+        give(player, new ItemStack(ModItems.PAY_CHIT, pay));
+        player.sendMessage(Text.translatable("company.backrooms.debrief", levels, footage, pay).formatted(Formatting.GOLD), false);
+        startDeployment(player);
+        if (!player.getAttachedOrCreate(HAUNTED)) {
+            player.setAttached(HAUNTED, true);
+            player.sendMessage(Text.translatable("company.backrooms.haunted").formatted(Formatting.DARK_PURPLE, Formatting.ITALIC), false);
+        }
+    }
+
+    // --- ticking -----------------------------------------------------------------------------
+
+    private static void tick(MinecraftServer server) {
+        for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList().toArray(new ServerPlayerEntity[0])) {
+            Long at = PENDING_DEPLOY.get(player.getUuid());
+            if (at != null && player.getServerWorld().getTime() >= at) {
+                PENDING_DEPLOY.remove(player.getUuid());
+                startDeployment(player);
+                LevelTransitions.send(player, BackroomsLevel.LEVEL0, "company.backrooms.inserted");
+            }
+            if (server.getTicks() % 20 == 0 && ModWorldgen.isBackrooms(player.getWorld())) {
+                filmEntities(player);
+            }
+        }
+    }
+
+    /** Bodycam footage: any Backrooms entity you get a good look at counts, once per deployment. */
+    private static void filmEntities(ServerPlayerEntity player) {
+        ServerWorld world = player.getServerWorld();
+        for (Entity entity : world.getOtherEntities(player, player.getBoundingBox().expand(32), e ->
+                Registries.ENTITY_TYPE.getId(e.getType()).getNamespace().equals(BackroomsMod.MOD_ID) && e.isAlive())) {
+            Identifier id = Registries.ENTITY_TYPE.getId(entity.getType());
+            if (id.getPath().equals("seat") || !Vision.isLookingAt(player, entity, 0.9, 32)) continue;
+            if (record(player, "film:" + id.getPath())) {
+                player.sendMessage(Text.translatable("company.backrooms.footage", entity.getType().getName())
+                        .formatted(Formatting.RED), true);
+                world.playSound(null, player.getBlockPos(), ModSounds.PAGER, SoundCategory.PLAYERS, 0.4f, 1.6f);
+            }
+        }
+    }
+
+    private Company() {}
+}

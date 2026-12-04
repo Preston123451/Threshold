@@ -1,6 +1,7 @@
 package com.backroomsmod.world;
 
 import com.backroomsmod.ModSounds;
+import com.backroomsmod.company.Company;
 import com.backroomsmod.entity.HollowEntity;
 import com.backroomsmod.entity.ModEntities;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -27,7 +28,8 @@ import java.util.UUID;
 /**
  * Moving between levels:
  *  - Exit Doors: each level's doors lead to certain other levels (and a few lead out).
- *  - Leaning: crouch against a wall for a few seconds and you may noclip one level deeper.
+ *  - Leaning: crouch against a wall for a few seconds and you may noclip one level deeper
+ *    (0 -> 1 -> 2 -> Parking Deep -> Hotel Vacancy -> Poolrooms -> 0).
  *  - Falling: drop through a hole in Level 2's floor and you land in the Poolrooms.
  *  - Level !: a few seconds after you arrive, something starts chasing you. The far door is an exit.
  */
@@ -63,6 +65,7 @@ public final class LevelTransitions {
         player.sendMessage(Text.translatable(messageKey).formatted(Formatting.GRAY, Formatting.ITALIC), true);
         ARRIVAL_TIME.put(player.getUuid(), world.getTime());
         LEAN_SECONDS.remove(player.getUuid());
+        Company.record(player, "level:" + level.id);
         if (level == BackroomsLevel.RUN) {
             PENDING_CHASE.put(player.getUuid(), world.getTime() + 70);
         }
@@ -84,6 +87,7 @@ public final class LevelTransitions {
         player.sendMessage(Text.translatable("message.backrooms.escaped").formatted(Formatting.GREEN, Formatting.ITALIC), true);
         ARRIVAL_TIME.remove(player.getUuid());
         PENDING_CHASE.remove(player.getUuid());
+        Company.debrief(player);
     }
 
     /** Where an Exit Door in this level leads; null means out of the Backrooms. */
@@ -91,13 +95,32 @@ public final class LevelTransitions {
     private static BackroomsLevel doorDestination(BackroomsLevel from, Random random) {
         float r = random.nextFloat();
         return switch (from) {
-            case LEVEL0 -> r < 0.6f ? BackroomsLevel.LEVEL1 : r < 0.8f ? BackroomsLevel.POOLROOMS : BackroomsLevel.RUN;
-            case LEVEL1 -> r < 0.5f ? BackroomsLevel.LEVEL2 : r < 0.75f ? BackroomsLevel.LEVEL0
-                    : r < 0.9f ? BackroomsLevel.POOLROOMS : BackroomsLevel.RUN;
-            case LEVEL2 -> r < 0.6f ? BackroomsLevel.LEVEL1 : r < 0.8f ? BackroomsLevel.RUN : BackroomsLevel.LEVEL0;
-            case POOLROOMS -> r < 0.3f ? null : r < 0.65f ? BackroomsLevel.LEVEL0 : BackroomsLevel.LEVEL1;
+            case LEVEL0 -> pick(r, BackroomsLevel.LEVEL1, .45f, BackroomsLevel.HOTEL, .15f, BackroomsLevel.POOLROOMS, .15f,
+                    BackroomsLevel.RUN, .15f, BackroomsLevel.PARKING);
+            case LEVEL1 -> pick(r, BackroomsLevel.LEVEL2, .35f, BackroomsLevel.PARKING, .2f, BackroomsLevel.LEVEL0, .2f,
+                    BackroomsLevel.RUN, .15f, BackroomsLevel.POOLROOMS);
+            case LEVEL2 -> pick(r, BackroomsLevel.LEVEL1, .45f, BackroomsLevel.PARKING, .2f, BackroomsLevel.RUN, .2f,
+                    null, 0f, BackroomsLevel.LEVEL0);
+            case PARKING -> pick(r, BackroomsLevel.LEVEL1, .4f, BackroomsLevel.HOTEL, .3f, BackroomsLevel.RUN, .2f,
+                    null, 0f, null);
+            case HOTEL -> pick(r, BackroomsLevel.POOLROOMS, .35f, BackroomsLevel.LEVEL0, .3f, BackroomsLevel.PARKING, .2f,
+                    null, 0f, null);
+            case POOLROOMS -> pick(r, null, .3f, BackroomsLevel.LEVEL0, .25f, BackroomsLevel.HOTEL, .25f,
+                    null, 0f, BackroomsLevel.LEVEL1);
             case RUN -> null;
         };
+    }
+
+    /** Weighted pick: a with chance pa, b with pb, c with pc, d with pd, otherwise rest (null = way out). */
+    @Nullable
+    private static BackroomsLevel pick(float r, @Nullable BackroomsLevel a, float pa, @Nullable BackroomsLevel b, float pb,
+                                       @Nullable BackroomsLevel c, float pc, @Nullable BackroomsLevel d, float pd,
+                                       @Nullable BackroomsLevel rest) {
+        if ((r -= pa) < 0) return a;
+        if ((r -= pb) < 0) return b;
+        if ((r -= pc) < 0) return c;
+        if ((r -= pd) < 0) return d;
+        return rest;
     }
 
     public static void useDoor(ServerPlayerEntity player) {
@@ -117,7 +140,9 @@ public final class LevelTransitions {
         return switch (from) {
             case LEVEL0 -> BackroomsLevel.LEVEL1;
             case LEVEL1 -> BackroomsLevel.LEVEL2;
-            case LEVEL2 -> BackroomsLevel.POOLROOMS;
+            case LEVEL2 -> BackroomsLevel.PARKING;
+            case PARKING -> BackroomsLevel.HOTEL;
+            case HOTEL -> BackroomsLevel.POOLROOMS;
             case POOLROOMS -> BackroomsLevel.LEVEL0;
             case RUN -> null; // no shortcuts out of a chase
         };

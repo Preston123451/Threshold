@@ -2,17 +2,25 @@
   "schemaVersion": 1,
   "id": "backrooms",
   "version": "${version}",
-  "name": "Backrooms",
-  "description": "If you're not careful and you noclip out of reality in the wrong areas, you'll end up in the Backrooms.",
-  "authors": ["Preston"],
+  "name": "THRESHOLD",
+  "description": "You work for Threshold Recovery Corp. They send you into the Backrooms with a bodycam and a flashlight. Get footage, get out, get paid. Then survive the nightmares.",
+  "authors": [
+    "Preston"
+  ],
   "license": "All-Rights-Reserved",
   "icon": "assets/backrooms/icon.png",
   "environment": "*",
   "entrypoints": {
-    "main": ["com.backroomsmod.BackroomsMod"],
-    "client": ["com.backroomsmod.client.BackroomsClient"]
+    "main": [
+      "com.backroomsmod.BackroomsMod"
+    ],
+    "client": [
+      "com.backroomsmod.client.BackroomsClient"
+    ]
   },
-  "mixins": ["backrooms.mixins.json"],
+  "mixins": [
+    "backrooms.mixins.json"
+  ],
   "depends": {
     "fabricloader": ">=0.16.0",
     "minecraft": "~1.21.1",

@@ -2,7 +2,11 @@ package com.backroomsmod;
 
 import com.backroomsmod.block.ModBlocks;
 import com.backroomsmod.entity.ModEntities;
-import com.backroomsmod.entity.StalkerSpawner;
+import com.backroomsmod.company.Company;
+import com.backroomsmod.company.Nightmares;
+import com.backroomsmod.entity.BackroomsSpawner;
+import com.backroomsmod.entity.Jumpscares;
+import com.backroomsmod.item.FlashlightToggle;
 import com.backroomsmod.item.FlashlightLights;
 import com.backroomsmod.item.ModComponents;
 import com.backroomsmod.item.ModItems;
@@ -34,10 +38,14 @@ public class BackroomsMod implements ModInitializer {
         ModWorldgen.init();
         Noclip.init();
         LevelTransitions.init();
-        StalkerSpawner.init();
+        BackroomsSpawner.init();
+        Jumpscares.init();
+        FlashlightToggle.init();
+        Company.init();
+        Nightmares.init();
         Sanity.init();
         FlashlightLights.init();
         BackroomsCommand.init();
-        LOGGER.info("You noclipped out of reality...");
+        LOGGER.info("Threshold Recovery Corp. reminds you: you are not lost. You are on assignment.");
     }
 }

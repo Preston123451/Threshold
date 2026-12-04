@@ -19,7 +19,7 @@ import net.minecraft.world.World;
  * The Hollow: the thing that chases you down Level !. Pale, fast, relentless. It doesn't care
  * if you look at it. It speeds up if you get too far ahead, so keep sprinting.
  */
-public class HollowEntity extends HostileEntity {
+public class HollowEntity extends HostileEntity implements SanityDrainer {
     private int attackCooldown;
     private int idleTicks;
 
@@ -80,5 +80,15 @@ public class HollowEntity extends HostileEntity {
     @Override
     public boolean cannotDespawn() {
         return true;
+    }
+
+    @Override
+    public float sanityDrain() {
+        return 1.2f;
+    }
+
+    @Override
+    public double drainRadius() {
+        return 24;
     }
 }

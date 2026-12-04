@@ -16,6 +16,14 @@ public final class ModSounds {
     public static final SoundEvent STALKER_ATTACK = register("entity.stalker.attack");
     public static final SoundEvent WHISPER = register("ambient.hallucination.whisper");
     public static final SoundEvent HEARTBEAT = register("ambient.hallucination.heartbeat");
+    public static final SoundEvent PARKING_LOOP = register("ambient.parking.loop");
+    public static final SoundEvent HOTEL_LOOP = register("ambient.hotel.loop");
+    public static final SoundEvent JUMPSCARE = register("entity.jumpscare");
+    public static final SoundEvent VANISH = register("entity.vanish");
+    public static final SoundEvent HOUND_GROWL = register("entity.hound.growl");
+    public static final SoundEvent GIGGLE = register("entity.party_guest.giggle");
+    public static final SoundEvent NIGHTMARE_ARRIVE = register("entity.nightmare.arrive");
+    public static final SoundEvent PAGER = register("item.pager.beep");
 
     private static SoundEvent register(String name) {
         var id = BackroomsMod.id(name);

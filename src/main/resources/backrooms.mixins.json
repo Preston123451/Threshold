@@ -3,6 +3,11 @@
   "package": "com.backroomsmod.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [],
-  "client": ["client.BackgroundRendererMixin"],
-  "injectors": { "defaultRequire": 1 }
+  "client": [
+    "client.BackgroundRendererMixin",
+    "client.GameRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
 }

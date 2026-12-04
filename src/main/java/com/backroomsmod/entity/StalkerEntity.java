@@ -21,7 +21,7 @@ import net.minecraft.world.World;
  * The Stalker: a tall, thin shape that only moves while nobody is looking at it.
  * Can't be hurt by normal means. Look away and it closes the distance.
  */
-public class StalkerEntity extends HostileEntity {
+public class StalkerEntity extends HostileEntity implements SanityDrainer {
     private static final double SEE_RANGE = 64.0;
     private int attackCooldown;
 
@@ -112,5 +112,15 @@ public class StalkerEntity extends HostileEntity {
     @Override
     protected float getSoundVolume() {
         return 0.0f;
+    }
+
+    @Override
+    public float sanityDrain() {
+        return 0.8f;
+    }
+
+    @Override
+    public double drainRadius() {
+        return 16;
     }
 }

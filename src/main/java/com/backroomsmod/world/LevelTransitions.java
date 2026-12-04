@@ -9,6 +9,9 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.network.packet.s2c.play.SubtitleS2CPacket;
+import net.minecraft.network.packet.s2c.play.TitleFadeS2CPacket;
+import net.minecraft.network.packet.s2c.play.TitleS2CPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -27,10 +30,11 @@ import java.util.UUID;
 
 /**
  * Moving between levels:
- *  - Exit Doors: each level's doors lead to certain other levels (and a few lead out).
- *  - Leaning: crouch against a wall for a few seconds and you may noclip one level deeper
- *    (0 -> 1 -> 2 -> Parking Deep -> Hotel Vacancy -> Poolrooms -> 0).
- *  - Falling: drop through a hole in Level 2's floor and you land in the Poolrooms.
+ * Levels go in order: 0 Yellow Rooms -> 1 Warehouse -> 2 Pipe Tunnels -> 3 Parking Deep ->
+ * 4 Hotel Vacancy -> 5 Poolrooms -> ! Run -> out. Every way down takes you to the next one:
+ *  - Exit Doors.
+ *  - Leaning: crouch against a wall for a few seconds.
+ *  - Falling: drop through a hole in the floor (Level 2 has them).
  *  - Level !: a few seconds after you arrive, something starts chasing you. The far door is an exit.
  */
 public final class LevelTransitions {
@@ -63,6 +67,11 @@ public final class LevelTransitions {
         player.addStatusEffect(new StatusEffectInstance(StatusEffects.NAUSEA, 100, 0, false, false));
         world.playSound(null, x, y, z, ModSounds.NOCLIP, SoundCategory.AMBIENT, 1.0f, 1.0f);
         player.sendMessage(Text.translatable(messageKey).formatted(Formatting.GRAY, Formatting.ITALIC), true);
+        player.networkHandler.sendPacket(new TitleFadeS2CPacket(10, 50, 20));
+        player.networkHandler.sendPacket(new SubtitleS2CPacket(Text.translatable("level.backrooms." + level.id)
+                .formatted(Formatting.GRAY)));
+        player.networkHandler.sendPacket(new TitleS2CPacket(Text.translatable("level.backrooms.title", level.number())
+                .formatted(level == BackroomsLevel.RUN ? Formatting.DARK_RED : Formatting.YELLOW)));
         ARRIVAL_TIME.put(player.getUuid(), world.getTime());
         LEAN_SECONDS.remove(player.getUuid());
         Company.record(player, "level:" + level.id);
@@ -90,62 +99,15 @@ public final class LevelTransitions {
         Company.debrief(player);
     }
 
-    /** Where an Exit Door in this level leads; null means out of the Backrooms. */
-    @Nullable
-    private static BackroomsLevel doorDestination(BackroomsLevel from, Random random) {
-        float r = random.nextFloat();
-        return switch (from) {
-            case LEVEL0 -> pick(r, BackroomsLevel.LEVEL1, .45f, BackroomsLevel.HOTEL, .15f, BackroomsLevel.POOLROOMS, .15f,
-                    BackroomsLevel.RUN, .15f, BackroomsLevel.PARKING);
-            case LEVEL1 -> pick(r, BackroomsLevel.LEVEL2, .35f, BackroomsLevel.PARKING, .2f, BackroomsLevel.LEVEL0, .2f,
-                    BackroomsLevel.RUN, .15f, BackroomsLevel.POOLROOMS);
-            case LEVEL2 -> pick(r, BackroomsLevel.LEVEL1, .45f, BackroomsLevel.PARKING, .2f, BackroomsLevel.RUN, .2f,
-                    null, 0f, BackroomsLevel.LEVEL0);
-            case PARKING -> pick(r, BackroomsLevel.LEVEL1, .4f, BackroomsLevel.HOTEL, .3f, BackroomsLevel.RUN, .2f,
-                    null, 0f, null);
-            case HOTEL -> pick(r, BackroomsLevel.POOLROOMS, .35f, BackroomsLevel.LEVEL0, .3f, BackroomsLevel.PARKING, .2f,
-                    null, 0f, null);
-            case POOLROOMS -> pick(r, null, .3f, BackroomsLevel.LEVEL0, .25f, BackroomsLevel.HOTEL, .25f,
-                    null, 0f, BackroomsLevel.LEVEL1);
-            case RUN -> null;
-        };
-    }
-
-    /** Weighted pick: a with chance pa, b with pb, c with pc, d with pd, otherwise rest (null = way out). */
-    @Nullable
-    private static BackroomsLevel pick(float r, @Nullable BackroomsLevel a, float pa, @Nullable BackroomsLevel b, float pb,
-                                       @Nullable BackroomsLevel c, float pc, @Nullable BackroomsLevel d, float pd,
-                                       @Nullable BackroomsLevel rest) {
-        if ((r -= pa) < 0) return a;
-        if ((r -= pb) < 0) return b;
-        if ((r -= pc) < 0) return c;
-        if ((r -= pd) < 0) return d;
-        return rest;
-    }
-
     public static void useDoor(ServerPlayerEntity player) {
         BackroomsLevel from = BackroomsLevel.of(player.getWorld());
         if (from == null) { // a door someone placed in the normal world leads in
             send(player, BackroomsLevel.LEVEL0, "message.backrooms.noclip");
             return;
         }
-        BackroomsLevel to = doorDestination(from, player.getRandom());
-        if (to == null) escape(player);
+        BackroomsLevel to = from.next();
+        if (to == null) escape(player); // the last door
         else arrive(player, to);
-    }
-
-    /** Leaning into a wall long enough takes you one level deeper. */
-    @Nullable
-    private static BackroomsLevel deeper(BackroomsLevel from) {
-        return switch (from) {
-            case LEVEL0 -> BackroomsLevel.LEVEL1;
-            case LEVEL1 -> BackroomsLevel.LEVEL2;
-            case LEVEL2 -> BackroomsLevel.PARKING;
-            case PARKING -> BackroomsLevel.HOTEL;
-            case HOTEL -> BackroomsLevel.POOLROOMS;
-            case POOLROOMS -> BackroomsLevel.LEVEL0;
-            case RUN -> null; // no shortcuts out of a chase
-        };
     }
 
     // --- ticking -----------------------------------------------------------------------------
@@ -158,8 +120,8 @@ public final class LevelTransitions {
 
             // Fell out of the bottom of the level.
             if (player.getY() < -6) {
-                BackroomsLevel to = level == BackroomsLevel.LEVEL2 ? BackroomsLevel.POOLROOMS : BackroomsLevel.LEVEL0;
-                send(player, to, "message.backrooms.fall." + to.id);
+                BackroomsLevel to = level.next() != null ? level.next() : BackroomsLevel.LEVEL0;
+                send(player, to, "message.backrooms.fall");
                 continue;
             }
 
@@ -174,7 +136,7 @@ public final class LevelTransitions {
     }
 
     private static void tickLean(ServerPlayerEntity player, BackroomsLevel level) {
-        BackroomsLevel target = deeper(level);
+        BackroomsLevel target = level == BackroomsLevel.RUN ? null : level.next(); // no shortcuts out of a chase
         if (target == null || !player.isSneaking() || !againstWall(player)) {
             LEAN_SECONDS.remove(player.getUuid());
             return;

@@ -5,5 +5,5 @@ client-log.txt
 .idea/
 *.iml
 out/
-release/
+release/*.jar
 run/

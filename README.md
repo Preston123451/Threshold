@@ -11,7 +11,7 @@
 1. **Join a world** — you're issued a TRC kit: Field Briefing, Deployment Pager, flashlight, batteries, Almond Water and a Supply Terminal.
 2. **Use the Deployment Pager** — hold still, and you're inserted into **Level 0**.
 3. **Survive and explore** — find Exit Doors between levels, scavenge supply crates and filing cabinets, keep your sanity up, and get clear bodycam footage of anything you meet.
-4. **Get out** — the far door of Level ! is an exit, and so are a few doors in the Poolrooms. You're debriefed and paid in **TRC chits** for every level surveyed and every entity caught on tape.
+4. **Go deeper** — the levels go in order, each one stranger than the last. The only way out is through **Level !** at the very bottom. You're debriefed and paid in **TRC chits** for every level surveyed and every entity caught on tape.
 5. **Spend your pay** at the Supply Terminal — batteries, Almond Water, Calm Pills, Dreamcatchers, gear.
 6. **Sleep with one eye open** — after your first extraction, some nights a **Nightmare** comes for you. Kill it or survive until dawn. If it grabs you three times, you wake up back in the Backrooms.
 
@@ -19,17 +19,19 @@ Also: suffocating in a wall in the normal world has a small chance to noclip you
 
 ## Levels
 
-| Level | What it's like |
-|---|---|
-| **Level 0** | The yellow rooms. Endless maze, damp carpet, humming lights, dark zones, rare abandoned offices. |
-| **Level 1** | A cold concrete warehouse. Pillars, puddles, stacks of supply crates. |
-| **Level 2** | Cramped pipe tunnels. Scalding steam vents and holes in the floor. |
-| **Parking Deep** | An endless underground garage. Sodium lights, abandoned cars. |
-| **Hotel Vacancy** | Red-and-gold corridors and dark rooms. Not every door leads to a room. |
-| **The Poolrooms** | Bright white tile and still water. Nothing hunts you here. Sanity recovers. |
-| **Level !** | One long red corridor. Something is chasing you. Run. |
+You descend through the levels in order:
 
-Move between levels through **Exit Doors**, by **crouching against a wall** for a few seconds, or by **falling through the floor** of Level 2.
+| # | Level | What it's like |
+|---|---|---|
+| **0** | The Yellow Rooms | Endless maze, damp carpet, humming lights, dark zones, rare abandoned offices. |
+| **1** | The Warehouse | Cold concrete. Pillars, puddles, stacks of supply crates. |
+| **2** | Pipe Tunnels | Cramped and hot. Scalding steam vents and holes in the floor. |
+| **3** | Parking Deep | An endless underground garage. Sodium lights, abandoned cars. |
+| **4** | Hotel Vacancy | Red-and-gold corridors and dark rooms. Not every door leads to a room. |
+| **5** | The Poolrooms | Bright white tile and still water. Nothing hunts you here. Rest. |
+| **!** | Run | One long red corridor. Something is chasing you. The door at the end is the way out. |
+
+Every way down takes you to the next level: **Exit Doors**, **crouching against a wall** for a few seconds, or **falling through the floor**. Die, and you start over at Level 0.
 
 ## Entities
 

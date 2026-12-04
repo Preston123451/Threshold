@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "threshold-gametest",
+  "version": "1.0.0",
+  "name": "THRESHOLD tests",
+  "environment": "*",
+  "entrypoints": { "fabric-gametest": ["com.backroomsmod.test.ThresholdGameTests"] },
+  "depends": { "threshold": "*" }
+}

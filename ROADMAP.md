@@ -60,6 +60,11 @@ the **Ideas inbox** at the bottom is for anything not sorted yet.
 - [x] TRC Supply Terminal shop (chits -> gear, Dreamcatcher, Calm Pills)
 - [x] Nightmares: once you've escaped, one hunts you every night; 3 grabs = dragged back in
 - [x] New levels: Parking Deep, Hotel Vacancy
+- [x] Levels go in order (0 → 1 → 2 → Parking → Hotel → Poolrooms → ! → out), title card on arrival
+- [x] Nightmares are rare (~1 in 5 nights)
+- [x] Settings screen (O / Mod Menu): bodycam, filter, static, fog, shake, jumpscares
+- [x] Published: GitHub (Modrinth/CurseForge pending tokens)
+- [x] Headless gametests: ./gradlew runGametest
 - [ ] Contracts: specific jobs from TRC ("film a Hound", "reach the Poolrooms") for bonus pay
 - [ ] Employee rank / promotions that unlock better gear at the terminal
 - [ ] Nightmare variants that get worse the more deployments you've survived

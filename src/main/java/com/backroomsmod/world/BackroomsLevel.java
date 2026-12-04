@@ -19,6 +19,23 @@ public enum BackroomsLevel {
     PARKING("parking", ParkingChunkGenerator.FLOOR_Y + 1, ParkingChunkGenerator::isWalkable, 0.24f, 0.15f, 0.06f, 2f, 36f),
     HOTEL("hotel", HotelChunkGenerator.FLOOR_Y + 1, HotelChunkGenerator::isWalkable, 0.16f, 0.06f, 0.05f, 2f, 26f);
 
+    /** The order you descend through the Backrooms. Level ! is last: its far door is the way out. */
+    private static final BackroomsLevel[] ORDER = {LEVEL0, LEVEL1, LEVEL2, PARKING, HOTEL, POOLROOMS, RUN};
+
+    /** The next level down, or null if this is the last one (the exit). */
+    @Nullable
+    public BackroomsLevel next() {
+        for (int i = 0; i < ORDER.length - 1; i++) if (ORDER[i] == this) return ORDER[i + 1];
+        return null;
+    }
+
+    /** Level number shown on the title card ("!" for the finale). */
+    public String number() {
+        if (this == RUN) return "!";
+        for (int i = 0; i < ORDER.length; i++) if (ORDER[i] == this) return Integer.toString(i);
+        return "?";
+    }
+
     public interface Walkable {
         boolean test(int x, int z);
     }

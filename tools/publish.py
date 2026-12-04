@@ -15,7 +15,7 @@ import tempfile
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 VERSION = next(l.split("=", 1)[1].strip() for l in open(os.path.join(ROOT, "gradle.properties")) if l.startswith("mod_version="))
 JAR = os.path.join(ROOT, "build", "libs", f"threshold-{VERSION}.jar")
-ICON = os.path.join(ROOT, "src", "main", "resources", "assets", "threshold", "icon.png")
+ICON = os.path.join(ROOT, "THRESHOLD-icon-512.png")
 CHANGELOG = open(os.path.join(ROOT, "release", f"CHANGELOG-{VERSION}.md")).read()
 README = open(os.path.join(ROOT, "README.md")).read()
 MC = "1.21.1"

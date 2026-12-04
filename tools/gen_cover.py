@@ -7,8 +7,9 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-W, H = 1920, 1080
-VX, VY = W / 2, H * 0.47          # vanishing point
+ICON = os.environ.get("MODE") == "icon"   # square project icon instead of the 16:9 cover
+W, H = (1024, 1024) if ICON else (1920, 1080)
+VX, VY = W / 2, H * (0.42 if ICON else 0.47)          # vanishing point
 rng = np.random.default_rng(7)
 FONT_BOLD = "/usr/share/fonts/TTF/DejaVuSansCondensed-Bold.ttf"
 FONT_MONO = "/usr/share/fonts/TTF/DejaVuSansMono-Bold.ttf"
@@ -17,7 +18,7 @@ img = Image.new("RGB", (W, H), (0, 0, 0))
 d = ImageDraw.Draw(img)
 
 # Corridor cross-section at depth z (1 = nearest). Half width/height in screen space.
-HALF_W, HALF_H = 1150, 760
+HALF_W, HALF_H = (700, 900) if ICON else (1150, 760)
 
 
 def rect(z):
@@ -95,7 +96,7 @@ r = np.hypot((xx - W / 2) / (W / 2), (yy - H / 2) / (H / 2))
 arr *= (1 - np.clip((r - 0.55) / 0.9, 0, 1) ** 1.5 * 0.9)[..., None]
 arr[..., 0] = np.roll(arr[..., 0], 3, axis=1)
 arr[..., 2] = np.roll(arr[..., 2], -3, axis=1)
-arr += rng.normal(0, 9, (H, W, 1))
+arr += rng.normal(0, 4 if ICON else 9, (H, W, 1))
 arr[::3] *= 0.86
 for _ in range(2):  # tracking-error bands
     y, h = rng.integers(0, H - 20), rng.integers(4, 14)
@@ -104,7 +105,7 @@ img = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8))
 d = ImageDraw.Draw(img)
 
 # Bodycam HUD.
-mono = ImageFont.truetype(FONT_MONO, 34)
+mono = ImageFont.truetype(FONT_MONO, 44 if ICON else 34)
 mono_s = ImageFont.truetype(FONT_MONO, 24)
 white = (235, 235, 230)
 m, L = 60, 70
@@ -113,16 +114,17 @@ for (x, y, dx, dy) in ((m, m, 1, 1), (W - m, m, -1, 1), (m, H - m, 1, -1), (W - 
     d.line((x, y, x, y + dy * L), fill=white, width=4)
 d.ellipse((W - m - 250, m + 30, W - m - 222, m + 58), fill=(225, 30, 30))
 d.text((W - m - 210, m + 24), "REC", font=mono, fill=white)
-d.text((W - m - 395, m + 72), "TRC BODYCAM  UNIT-07", font=mono_s, fill=(190, 190, 185))
-d.text((m + 30, H - m - 60), "DEC 04 2026  03:14:07", font=mono, fill=white)
-d.text((W - m - 330, H - m - 60), "LIGHT ON 63%", font=mono, fill=white)
-d.text((m + 30, m + 30), "LEVEL 0", font=mono, fill=(245, 220, 110))
+if not ICON:
+    d.text((W - m - 395, m + 72), "TRC BODYCAM  UNIT-07", font=mono_s, fill=(190, 190, 185))
+    d.text((m + 30, H - m - 60), "DEC 04 2026  03:14:07", font=mono, fill=white)
+    d.text((W - m - 330, H - m - 60), "LIGHT ON 63%", font=mono, fill=white)
+    d.text((m + 30, m + 30), "LEVEL 0", font=mono, fill=(245, 220, 110))
 
 # Title with a soft glow.
-title_font = ImageFont.truetype(FONT_BOLD, 230)
+title_font = ImageFont.truetype(FONT_BOLD, 150 if ICON else 230)
 title = "THRESHOLD"
 tw = d.textlength(title, font=title_font)
-tx, ty = (W - tw) / 2, H * 0.55
+tx, ty = (W - tw) / 2, H * (0.62 if ICON else 0.55)
 glow = Image.new("L", (W, H), 0)
 ImageDraw.Draw(glow).text((tx, ty), title, font=title_font, fill=255)
 glow = glow.filter(ImageFilter.GaussianBlur(18))
@@ -132,13 +134,21 @@ img = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8))
 d = ImageDraw.Draw(img)
 d.text((tx + 6, ty + 8), title, font=title_font, fill=(20, 16, 6))
 d.text((tx, ty), title, font=title_font, fill=(248, 232, 150))
-sub_font = ImageFont.truetype(FONT_MONO, 40)
-sub = "THRESHOLD RECOVERY CORP.  //  A BACKROOMS MOD"
+sub_font = ImageFont.truetype(FONT_MONO, 38 if ICON else 40)
+sub = "A BACKROOMS MOD" if ICON else "THRESHOLD RECOVERY CORP.  //  A BACKROOMS MOD"
 sw = d.textlength(sub, font=sub_font)
-d.text(((W - sw) / 2 + 3, ty + 262 + 3), sub, font=sub_font, fill=(10, 8, 4))
-d.text(((W - sw) / 2, ty + 262), sub, font=sub_font, fill=(230, 225, 210))
+d.text(((W - sw) / 2 + 3, ty + (180 if ICON else 262) + 3), sub, font=sub_font, fill=(10, 8, 4))
+d.text(((W - sw) / 2, ty + (180 if ICON else 262)), sub, font=sub_font, fill=(230, 225, 210))
 
-out = os.path.join(ROOT, "THRESHOLD.png")
-img.save(out)
-shutil.copyfile(out, os.path.join(ROOT, "THRESHHOLD.IMG"))
-print("wrote", out, "and THRESHHOLD.IMG")
+if ICON:
+    for size in (512, 256):
+        out = os.path.join(ROOT, f"THRESHOLD-icon-{size}.png")
+        img.resize((size, size), Image.LANCZOS).quantize(colors=128, method=Image.Quantize.MEDIANCUT).save(out, optimize=True)
+        print("wrote", out)
+else:
+    out = os.path.join(ROOT, "THRESHOLD.png")
+    img.save(out)
+    shutil.copyfile(out, os.path.join(ROOT, "THRESHHOLD.IMG"))
+    small = img.resize((960, 540), Image.LANCZOS)
+    small.save(os.path.join(ROOT, "THRESHOLD-small.jpg"), quality=85, optimize=True)
+    print("wrote", out, ", THRESHHOLD.IMG and THRESHOLD-small.jpg")

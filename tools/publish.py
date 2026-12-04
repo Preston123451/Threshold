@@ -105,8 +105,7 @@ def curseforge(tokens):
     wanted = []
     for v in versions:
         slug = types.get(v["gameVersionTypeID"], "")
-        if (v["name"] == MC and slug.startswith("minecraft-1-21")) or (v["name"] == "Fabric" and slug == "modloader") \
-                or (v["name"] in ("Client", "Server") and slug == "environment") or (v["name"] == "Java 21" and slug == "java"):
+        if (v["name"] == MC and slug.startswith("minecraft-1-21")) or (v["name"] == "Fabric" and slug == "modloader"):
             wanted.append(v["id"])
     meta = {
         "changelog": CHANGELOG, "changelogType": "markdown", "displayName": f"THRESHOLD {VERSION}",

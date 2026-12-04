@@ -2,10 +2,12 @@ package com.backroomsmod.world;
 
 import com.backroomsmod.BackroomsMod;
 import com.backroomsmod.block.FluorescentLightBlock;
+import com.backroomsmod.block.FurnitureBlock;
+import com.backroomsmod.block.StorageBlock;
 import com.backroomsmod.block.ModBlocks;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.block.BarrelBlock;
+import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.inventory.LootableInventory;
@@ -15,6 +17,7 @@ import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.random.Random;
 import net.minecraft.world.ChunkRegion;
 import net.minecraft.world.HeightLimitView;
 import net.minecraft.world.Heightmap;
@@ -41,6 +44,8 @@ public class Level0ChunkGenerator extends ChunkGenerator {
 
     public static final RegistryKey<LootTable> SUPPLY_LOOT =
             RegistryKey.of(RegistryKeys.LOOT_TABLE, BackroomsMod.id("chests/level0_supplies"));
+    public static final RegistryKey<LootTable> OFFICE_LOOT =
+            RegistryKey.of(RegistryKeys.LOOT_TABLE, BackroomsMod.id("chests/office_cabinet"));
 
     private static final int MIN_Y = 0;
     private static final int HEIGHT = 16;
@@ -69,7 +74,9 @@ public class Level0ChunkGenerator extends ChunkGenerator {
             boolean stained = y <= Level0Layout.FLOOR_Y + 1 && Level0Layout.isStained(x, z);
             return (stained ? ModBlocks.STAINED_WALLPAPER : ModBlocks.YELLOW_WALLPAPER).getDefaultState();
         }
-        if (y == Level0Layout.FLOOR_Y) return ModBlocks.MOIST_CARPET.getDefaultState();
+        if (y == Level0Layout.FLOOR_Y) {
+            return (Level0Layout.isOfficeFloor(x, z) ? ModBlocks.OFFICE_CARPET : ModBlocks.MOIST_CARPET).getDefaultState();
+        }
         return Blocks.AIR.getDefaultState();
     }
 
@@ -100,17 +107,68 @@ public class Level0ChunkGenerator extends ChunkGenerator {
     public void generateFeatures(StructureWorldAccess world, Chunk chunk, StructureAccessor structureAccessor) {
         int startX = chunk.getPos().getStartX();
         int startZ = chunk.getPos().getStartZ();
-        BlockPos.Mutable pos = new BlockPos.Mutable();
-        for (int dx = 0; dx < 16; dx++) {
-            for (int dz = 0; dz < 16; dz++) {
-                int x = startX + dx, z = startZ + dz;
-                if (!Level0Layout.isSupply(x, z)) continue;
-                pos.set(x, Level0Layout.FLOOR_Y + 1, z);
-                world.setBlockState(pos, Blocks.BARREL.getDefaultState().with(BarrelBlock.FACING, Direction.UP), 2);
-                if (world.getBlockEntity(pos) instanceof LootableInventory inv) {
-                    inv.setLootTable(SUPPLY_LOOT, world.getRandom().nextLong());
+        Random random = world.getRandom();
+        // A 16x16 chunk holds exactly 2x2 cells, so everything below stays inside this chunk.
+        for (int cx = startX / Level0Layout.CELL; cx < (startX + 16) / Level0Layout.CELL; cx++) {
+            for (int cz = startZ / Level0Layout.CELL; cz < (startZ + 16) / Level0Layout.CELL; cz++) {
+                int ox = cx * Level0Layout.CELL, oz = cz * Level0Layout.CELL;
+                switch (Level0Layout.cellFeature(cx, cz)) {
+                    case OFFICE -> placeOffice(world, ox, oz, random);
+                    case LONE_CHAIR -> place(world, ox + 3 + random.nextInt(3), oz + 2 + random.nextInt(5),
+                            ModBlocks.OFFICE_CHAIR.getDefaultState()
+                                    .with(FurnitureBlock.FACING, Direction.Type.HORIZONTAL.random(random)));
+                    case NONE -> {
+                        if (Level0Layout.isSupply(ox + 2, oz + 2)) {
+                            placeContainer(world, ox + 2, oz + 2, ModBlocks.SUPPLY_CRATE, Direction.Type.HORIZONTAL.random(random),
+                                    SUPPLY_LOOT, random);
+                        }
+                    }
                 }
             }
+        }
+    }
+
+    /**
+     * Abandoned office: two rows of paired desks with monitors and chairs, filing cabinets in
+     * two corners, grey carpet. The outer ring of the cell is kept clear so doorways are never blocked.
+     */
+    private static void placeOffice(StructureWorldAccess world, int ox, int oz, Random random) {
+        for (int row : new int[]{2, 5}) {
+            for (int col : new int[]{2, 5}) {
+                BlockState desk = ModBlocks.OFFICE_DESK.getDefaultState().with(FurnitureBlock.FACING, Direction.SOUTH);
+                place(world, ox + col, oz + row, desk);
+                place(world, ox + col + 1, oz + row, desk);
+                if (random.nextFloat() < 0.8f) {
+                    world.setBlockState(new BlockPos(ox + col + random.nextInt(2), Level0Layout.FLOOR_Y + 2, oz + row),
+                            ModBlocks.CRT_MONITOR.getDefaultState().with(FurnitureBlock.FACING, Direction.SOUTH), 2);
+                }
+                float c = random.nextFloat();
+                if (c < 0.7f) {
+                    place(world, ox + col + random.nextInt(2), oz + row + 1,
+                            ModBlocks.OFFICE_CHAIR.getDefaultState().with(FurnitureBlock.FACING, Direction.NORTH));
+                } else if (c < 0.9f) { // pushed back and turned, as if someone left in a hurry
+                    place(world, ox + col + random.nextInt(2), oz + row + 1,
+                            ModBlocks.OFFICE_CHAIR.getDefaultState()
+                                    .with(FurnitureBlock.FACING, Direction.Type.HORIZONTAL.random(random)));
+                }
+            }
+        }
+        placeContainer(world, ox + 7, oz + 1, ModBlocks.FILING_CABINET, Direction.WEST, OFFICE_LOOT, random);
+        if (random.nextBoolean()) {
+            placeContainer(world, ox + 1, oz + 7, ModBlocks.FILING_CABINET, Direction.EAST, OFFICE_LOOT, random);
+        }
+    }
+
+    private static void place(StructureWorldAccess world, int x, int z, BlockState state) {
+        world.setBlockState(new BlockPos(x, Level0Layout.FLOOR_Y + 1, z), state, 2);
+    }
+
+    private static void placeContainer(StructureWorldAccess world, int x, int z, Block block, Direction facing,
+                                       RegistryKey<LootTable> loot, Random random) {
+        BlockPos pos = new BlockPos(x, Level0Layout.FLOOR_Y + 1, z);
+        world.setBlockState(pos, block.getDefaultState().with(StorageBlock.FACING, facing), 2);
+        if (world.getBlockEntity(pos) instanceof LootableInventory inv) {
+            inv.setLootTable(loot, random.nextLong());
         }
     }
 

@@ -20,6 +20,15 @@ public final class ModItems {
             .recipeRemainder(Items.GLASS_BOTTLE)
             .food(new FoodComponent.Builder().nutrition(2).saturationModifier(0.4f).alwaysEdible().build())));
 
+    /** Battery life = durability: 300 seconds (5 minutes) of light per charge. */
+    public static final Item FLASHLIGHT = register("flashlight", new FlashlightItem(new Item.Settings()
+            .maxDamage(300)
+            .component(ModComponents.FLASHLIGHT_ON, false)));
+
+    public static final Item BATTERY = register("battery", new BatteryItem(new Item.Settings().maxCount(16)));
+
+    public static final Item TORN_NOTE = register("torn_note", new TornNoteItem(new Item.Settings().maxCount(16)));
+
     public static final Item STALKER_SPAWN_EGG = register("stalker_spawn_egg",
             new SpawnEggItem(ModEntities.STALKER, 0x0d0d0d, 0xe8e2c8, new Item.Settings()));
 
@@ -29,10 +38,19 @@ public final class ModItems {
                     .displayName(Text.translatable("itemGroup.backrooms"))
                     .entries((ctx, entries) -> {
                         entries.add(ALMOND_WATER);
+                        entries.add(FLASHLIGHT);
+                        entries.add(BATTERY);
+                        entries.add(TORN_NOTE);
                         entries.add(STALKER_SPAWN_EGG);
+                        entries.add(ModBlocks.SUPPLY_CRATE);
+                        entries.add(ModBlocks.FILING_CABINET);
+                        entries.add(ModBlocks.OFFICE_DESK);
+                        entries.add(ModBlocks.OFFICE_CHAIR);
+                        entries.add(ModBlocks.CRT_MONITOR);
                         entries.add(ModBlocks.YELLOW_WALLPAPER);
                         entries.add(ModBlocks.STAINED_WALLPAPER);
                         entries.add(ModBlocks.MOIST_CARPET);
+                        entries.add(ModBlocks.OFFICE_CARPET);
                         entries.add(ModBlocks.CEILING_TILE);
                         entries.add(ModBlocks.FLUORESCENT_LIGHT);
                     })

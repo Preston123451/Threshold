@@ -1,6 +1,8 @@
 package com.backroomsmod.item;
 
+import com.backroomsmod.sanity.Sanity;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.player.PlayerEntity;
@@ -14,7 +16,7 @@ import net.minecraft.world.World;
 
 /**
  * Almond Water: calms you down. Clears darkness/nausea/blindness and gives a short regen.
- * (Later this restores sanity.)
+ * Also restores 35 sanity.
  */
 public class AlmondWaterItem extends Item {
     public AlmondWaterItem(Settings settings) {
@@ -28,6 +30,7 @@ public class AlmondWaterItem extends Item {
             user.removeStatusEffect(StatusEffects.NAUSEA);
             user.removeStatusEffect(StatusEffects.BLINDNESS);
             user.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 120, 0));
+            if (user instanceof ServerPlayerEntity player) Sanity.add(player, 35f);
         }
         ItemStack result = super.finishUsing(stack, world, user);
         if (result.isEmpty()) {

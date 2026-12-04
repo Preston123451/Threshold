@@ -17,6 +17,31 @@ public final class Level0Layout {
 
     public enum Region { NORMAL, OPEN_HALL, DENSE, DARK }
     public enum Light { NONE, LIT, BROKEN }
+    public enum CellFeature { NONE, OFFICE, LONE_CHAIR }
+
+    /** Rare cell contents: abandoned offices (walled in, with doors) and lone chairs. */
+    public static CellFeature cellFeature(int cx, int cz) {
+        if (region(cx, cz) == Region.OPEN_HALL) return CellFeature.NONE;
+        double v = rand(cx, cz, 12);
+        if (v < 0.015) return CellFeature.OFFICE;
+        if (v < 0.035) return CellFeature.LONE_CHAIR;
+        return CellFeature.NONE;
+    }
+
+    public static boolean isOffice(int cx, int cz) {
+        return cellFeature(cx, cz) == CellFeature.OFFICE;
+    }
+
+    /** True if this floor block is inside an office cell (gets office carpet). */
+    public static boolean isOfficeFloor(int x, int z) {
+        return Math.floorMod(x, CELL) != 0 && Math.floorMod(z, CELL) != 0
+                && isOffice(Math.floorDiv(x, CELL), Math.floorDiv(z, CELL));
+    }
+
+    /** Offices always have all four walls, each with a doorway. */
+    private static boolean bordersOffice(int i, int j, boolean alongZ) {
+        return alongZ ? isOffice(i - 1, j) || isOffice(i, j) : isOffice(i, j - 1) || isOffice(i, j);
+    }
 
     public static Region region(int cx, int cz) {
         double r = rand(Math.floorDiv(cx, REGION_CELLS), Math.floorDiv(cz, REGION_CELLS), 1);
@@ -28,6 +53,7 @@ public final class Level0Layout {
 
     /** Wall segment starting at grid point (i, j). alongZ = runs from (i,j) towards (i,j+1). */
     private static boolean segment(int i, int j, boolean alongZ) {
+        if (bordersOffice(i, j, alongZ)) return true;
         double p = switch (region(i, j)) {
             case OPEN_HALL -> 0.0;
             case DENSE -> 0.8;
@@ -38,7 +64,7 @@ public final class Level0Layout {
 
     /** Doorway offset inside a segment (1..5, spans offset and offset+1), or -1 for a solid wall. */
     private static int door(int i, int j, boolean alongZ) {
-        if (rand(i, j, alongZ ? 4 : 5) < 0.25) return -1;
+        if (!bordersOffice(i, j, alongZ) && rand(i, j, alongZ ? 4 : 5) < 0.25) return -1;
         return 1 + (int) (rand(i, j, alongZ ? 6 : 7) * 5);
     }
 
@@ -83,9 +109,10 @@ public final class Level0Layout {
         return r < 0.06 ? Light.NONE : r < 0.13 ? Light.BROKEN : Light.LIT;
     }
 
-    /** Rare supply barrel in a cell corner. */
+    /** Rare supply crate in a cell corner. */
     public static boolean isSupply(int x, int z) {
         if (Math.floorMod(x, CELL) != 2 || Math.floorMod(z, CELL) != 2) return false;
+        if (cellFeature(Math.floorDiv(x, CELL), Math.floorDiv(z, CELL)) != CellFeature.NONE) return false;
         return rand(Math.floorDiv(x, CELL), Math.floorDiv(z, CELL), 10) < 0.045;
     }
 

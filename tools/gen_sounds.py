@@ -96,3 +96,29 @@ f = 420 + 300 * np.sin(2 * np.pi * 7 * t)
 sig = np.tanh(4 * np.sin(2 * np.pi * np.cumsum(f) / SR)) * 0.5
 sig += rng.normal(0, 0.5, len(t)) * np.exp(-t * 3)
 write("stalker_attack", lowpass(sig, 3) * env(len(t), 0.01, 0.3), peak=0.8)
+
+# Whispers: breathy formant-filtered noise in syllable-like bursts.
+for i in (1, 2, 3):
+    t = t_axis(1.6)
+    n = rng.normal(0, 1, len(t))
+    syll = np.zeros(len(t))
+    pos = 0.05
+    while pos < 1.4:
+        dur = 0.08 + rng.random() * 0.15
+        a, b = int(pos * SR), int((pos + dur) * SR)
+        syll[a:b] = np.sin(np.linspace(0, np.pi, b - a)) * (0.5 + rng.random() * 0.5)
+        pos += dur + rng.random() * 0.12
+    f1, f2 = 700 + 300 * rng.random(), 1800 + 600 * rng.random()
+    band = (lowpass(n, 6) - lowpass(n, 40)) * (1 + 0.5 * np.sin(2 * np.pi * f1 * t / 40))
+    hiss = n - lowpass(n, 4)
+    sig = (band * 0.8 + hiss * 0.25 * np.sin(2 * np.pi * f2 / SR * np.arange(len(t))) ** 2) * syll
+    write(f"whisper_{i}", sig * env(len(t), 0.02, 0.3), peak=0.6)
+
+# Heartbeat: lub-dub.
+t = t_axis(0.7)
+beat = np.zeros(len(t))
+for start, f0, amp in ((0.0, 55, 1.0), (0.22, 48, 0.7)):
+    tt = t_axis(0.25)
+    a = int(start * SR)
+    beat[a:a + len(tt)] += np.sin(2 * np.pi * f0 * tt) * np.exp(-tt * 22) * amp
+write("heartbeat", lowpass(beat, 12), peak=0.9)

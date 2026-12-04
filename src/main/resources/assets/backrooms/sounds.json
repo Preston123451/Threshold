@@ -33,5 +33,19 @@
       "backrooms:stalker_attack"
     ],
     "subtitle": "subtitles.backrooms.entity.stalker.attack"
+  },
+  "ambient.hallucination.whisper": {
+    "sounds": [
+      "backrooms:whisper_1",
+      "backrooms:whisper_2",
+      "backrooms:whisper_3"
+    ],
+    "subtitle": "subtitles.backrooms.ambient.hallucination.whisper"
+  },
+  "ambient.hallucination.heartbeat": {
+    "sounds": [
+      "backrooms:heartbeat"
+    ],
+    "subtitle": "subtitles.backrooms.ambient.hallucination.heartbeat"
   }
 }

@@ -16,6 +16,15 @@ public final class ModEntities {
                     .maxTrackingRange(10)
                     .build("stalker"));
 
+    public static final EntityType<SeatEntity> SEAT = Registry.register(Registries.ENTITY_TYPE,
+            BackroomsMod.id("seat"),
+            EntityType.Builder.<SeatEntity>create(SeatEntity::new, SpawnGroup.MISC)
+                    .dimensions(0.01f, 0.01f)
+                    .disableSaving()
+                    .disableSummon()
+                    .maxTrackingRange(10)
+                    .build("seat"));
+
     public static void init() {
         FabricDefaultAttributeRegistry.register(STALKER, StalkerEntity.createAttributes());
     }

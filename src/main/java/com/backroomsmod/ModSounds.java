@@ -10,6 +10,8 @@ public final class ModSounds {
     public static final SoundEvent LIGHT_FLICKER = register("block.fluorescent_light.flicker");
     public static final SoundEvent NOCLIP = register("event.noclip");
     public static final SoundEvent STALKER_ATTACK = register("entity.stalker.attack");
+    public static final SoundEvent WHISPER = register("ambient.hallucination.whisper");
+    public static final SoundEvent HEARTBEAT = register("ambient.hallucination.heartbeat");
 
     private static SoundEvent register(String name) {
         var id = BackroomsMod.id(name);

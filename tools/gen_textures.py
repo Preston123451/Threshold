@@ -179,3 +179,169 @@ for y in range(W):
         ic[y, x] = base * (0.35 + 0.65 * shade)
 ic += rng.normal(0, 3, ic.shape)
 save(ic, "icon.png")
+
+
+# ================================ v0.2: offices, containers, items ================================
+
+def tex(base, amt):
+    return solid(16, 16, base) + noise(16, 16, amt)
+
+
+# Office carpet: blue-grey commercial carpet with a fleck pattern
+oc = tex((92, 98, 112), 6)
+for _ in range(30):
+    y, x = rng.integers(0, 16, 2)
+    oc[y, x] += rng.choice([-18, 14])
+save(oc, "textures/block/office_carpet.png")
+
+# Office chair: dark woven fabric + black frame
+fab = tex((44, 48, 60), 5)
+fab[(yy + xx) % 2 == 0] += 7
+save(fab, "textures/block/office_chair_fabric.png")
+save(tex((28, 28, 30), 4), "textures/block/office_chair_frame.png")
+
+# Desk: light wood-grain laminate top, grey metal sides
+dt = tex((176, 146, 104), 3)
+for y in range(16):
+    dt[y, :] += 8 * np.sin(y * 1.7 + np.arange(16) * 0.15)[..., None]
+dt[0, :] -= 25; dt[15, :] -= 25; dt[:, 0] -= 25; dt[:, 15] -= 25
+save(dt, "textures/block/desk_top.png")
+ds = tex((120, 122, 124), 3)
+ds[0, :] -= 20; ds[15, :] -= 20
+save(ds, "textures/block/desk_side.png")
+
+# CRT monitor: yellowed beige plastic; screen = dark glass with faint green glow and scanlines
+cc = tex((196, 186, 156), 3)
+cc[13:15, 12:14] = (60, 180, 60)  # power LED
+save(cc, "textures/block/crt_case.png")
+cs = solid(16, 16, (196, 186, 156)) + noise(16, 16, 3)
+cs[2:11, 2:14] = (18, 34, 24)
+for y in range(2, 11):
+    if y % 2 == 0:
+        cs[y, 2:14] += (6, 22, 10)
+cs[5, 4:9] = (70, 200, 90)   # text-ish lines
+cs[7, 4:11] = (60, 170, 80)
+cs[9, 4:6] = (90, 230, 110)  # cursor
+cs[12:14, 3:13] -= 15
+cs[13, 12] = (60, 180, 60)
+save(cs, "textures/block/crt_screen.png")
+
+# Filing cabinet: grey steel with 3 drawers and handles
+fs = tex((132, 136, 140), 3)
+fs[0, :] -= 18; fs[15, :] -= 18; fs[:, 0] -= 18; fs[:, 15] -= 18
+save(fs, "textures/block/filing_cabinet_side.png")
+save(fs.copy(), "textures/block/filing_cabinet_top.png")
+ff = fs.copy()
+for top in (1, 6, 11):
+    ff[top:top + 4, 1:15] += 10
+    ff[top + 4, 1:15] = (70, 72, 76)       # drawer gap
+    ff[top + 1, 6:10] = (210, 212, 214)    # handle
+    ff[top + 2, 6:10] = (90, 92, 96)
+    ff[top, 7:9] = (230, 226, 210)         # label slot
+save(ff, "textures/block/filing_cabinet_front.png")
+
+# Supply crate: wooden planks with a dark frame and a stenciled mark
+cr = tex((150, 112, 68), 6)
+for y in (4, 8, 12):
+    cr[y, :] -= 30
+cr[0:2, :] = cr[14:16, :] = (96, 70, 40)
+cr[:, 0:2] = cr[:, 14:16] = (96, 70, 40)
+for i in range(2, 14):
+    cr[i, i] = (104, 78, 46)               # diagonal brace
+cr[6:10, 6:10] = (58, 74, 52)              # green stencil block
+cr[7:9, 7:9] = (150, 112, 68)
+save(cr, "textures/block/supply_crate_side.png")
+ct2 = tex((140, 104, 62), 6)
+for x in (5, 10):
+    ct2[:, x] -= 30
+ct2[0:2, :] = ct2[14:16, :] = (96, 70, 40)
+save(ct2, "textures/block/supply_crate_top.png")
+
+
+def sprite(rows, palette):
+    img = np.zeros((16, 16, 4), float)
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                img[y, x] = palette[ch]
+    return img
+
+
+FLASH = [
+    "................",
+    "................",
+    "..........kkk...",
+    ".........kLLLk..",
+    "........kLLLLk..",
+    ".......kmLLLk...",
+    "......kmmmkk....",
+    ".....kmmmk......",
+    "....kmmbk.......",
+    "...kmmmk........",
+    "..kmmmk.........",
+    "..kmmk..........",
+    "...kk...........",
+    "................",
+    "................",
+    "................",
+]
+pal = {"k": (30, 30, 34, 255), "m": (70, 74, 84, 255), "b": (200, 60, 50, 255), "L": (190, 196, 200, 255)}
+save(sprite(FLASH, pal), "textures/item/flashlight.png")
+pal_on = dict(pal, L=(255, 246, 170, 255))
+on = sprite(FLASH, pal_on)
+for (y, x) in [(1, 12), (1, 14), (2, 15), (0, 13), (3, 15)]:
+    on[y, x] = (255, 240, 150, 200)
+save(on, "textures/item/flashlight_on.png")
+
+BATT = [
+    "................",
+    "................",
+    "......kkkk......",
+    "......kwwk......",
+    ".....kkkkkk.....",
+    ".....kyyyyk.....",
+    ".....kyyyyk.....",
+    ".....kyyyyk.....",
+    ".....kddddk.....",
+    ".....kddddk.....",
+    ".....kddddk.....",
+    ".....kddddk.....",
+    ".....kddddk.....",
+    ".....kkkkkk.....",
+    "................",
+    "................",
+]
+save(sprite(BATT, {"k": (24, 24, 26, 255), "w": (200, 200, 200, 255), "y": (214, 170, 52, 255), "d": (46, 46, 50, 255)}),
+     "textures/item/battery.png")
+
+NOTE = [
+    "................",
+    "...pppppppp.....",
+    "...pllllllpp....",
+    "...pppppppppp...",
+    "...plllllllpp...",
+    "...pppppppppp...",
+    "...pllllllppp...",
+    "...ppppppppp....",
+    "...plllllpppp...",
+    "...pppppppppp...",
+    "...pllllllppp...",
+    "...pppppppp.p...",
+    "...ppppp.pp.....",
+    "....pp..........",
+    "................",
+    "................",
+]
+note = sprite(NOTE, {"p": (226, 216, 186, 255), "l": (120, 110, 96, 255)})
+note[3:12, 3] = (200, 188, 156, 255)
+save(note, "textures/item/torn_note.png")
+
+# Insanity vignette (black, transparent centre -> opaque edges)
+V = 256
+vy, vx = np.mgrid[0:V, 0:V]
+r = np.hypot((vx - V / 2) / (V / 2), (vy - V / 2) / (V / 2))
+alpha = np.clip((r - 0.45) / 0.75, 0, 1) ** 1.6 * 255
+vig = np.zeros((V, V, 4))
+vig[..., 0] = 10; vig[..., 1] = 6; vig[..., 2] = 4
+vig[..., 3] = alpha
+save(vig, "textures/gui/insanity_vignette.png")

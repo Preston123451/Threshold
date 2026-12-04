@@ -1,7 +1,9 @@
 package com.backroomsmod.world;
 
 import com.backroomsmod.ModSounds;
+import com.backroomsmod.sanity.Sanity;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.entity.damage.DamageTypes;
 import net.minecraft.entity.effect.StatusEffectInstance;
@@ -37,6 +39,14 @@ public final class Noclip {
             return true;
         });
 
+        // Dying in the Backrooms doesn't get you out: you wake up somewhere else in Level 0.
+        ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
+            if (!alive && ModWorldgen.isBackrooms(oldPlayer.getWorld())) {
+                sendToLevel0(newPlayer, "message.backrooms.respawn");
+                Sanity.set(newPlayer, 70f);
+            }
+        });
+
         // Dev runs only (set by the Gradle runClient task): start inside Level 0 for quick testing.
         if (Boolean.getBoolean("backrooms.dev.startInside")) {
             ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
@@ -49,6 +59,10 @@ public final class Noclip {
     }
 
     public static void sendToLevel0(ServerPlayerEntity player) {
+        sendToLevel0(player, "message.backrooms.noclip");
+    }
+
+    public static void sendToLevel0(ServerPlayerEntity player, String messageKey) {
         ServerWorld level0 = player.getServer().getWorld(ModWorldgen.LEVEL0);
         if (level0 == null) return;
         Random random = player.getRandom();
@@ -64,7 +78,7 @@ public final class Noclip {
         player.addStatusEffect(new StatusEffectInstance(StatusEffects.BLINDNESS, 50, 0, false, false));
         player.addStatusEffect(new StatusEffectInstance(StatusEffects.NAUSEA, 120, 0, false, false));
         level0.playSound(null, x, y, z, ModSounds.NOCLIP, SoundCategory.AMBIENT, 1.0f, 1.0f);
-        player.sendMessage(Text.translatable("message.backrooms.noclip").formatted(Formatting.GRAY, Formatting.ITALIC), true);
+        player.sendMessage(Text.translatable(messageKey).formatted(Formatting.GRAY, Formatting.ITALIC), true);
         ARRIVAL_TIME.put(player.getUuid(), level0.getTime());
     }
 

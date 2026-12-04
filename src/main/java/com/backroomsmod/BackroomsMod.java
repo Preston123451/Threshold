@@ -3,7 +3,10 @@ package com.backroomsmod;
 import com.backroomsmod.block.ModBlocks;
 import com.backroomsmod.entity.ModEntities;
 import com.backroomsmod.entity.StalkerSpawner;
+import com.backroomsmod.item.FlashlightLights;
+import com.backroomsmod.item.ModComponents;
 import com.backroomsmod.item.ModItems;
+import com.backroomsmod.sanity.Sanity;
 import com.backroomsmod.world.BackroomsCommand;
 import com.backroomsmod.world.ModWorldgen;
 import com.backroomsmod.world.Noclip;
@@ -23,12 +26,15 @@ public class BackroomsMod implements ModInitializer {
     @Override
     public void onInitialize() {
         ModSounds.init();
+        ModComponents.init();
         ModBlocks.init();
         ModEntities.init();
         ModItems.init();
         ModWorldgen.init();
         Noclip.init();
         StalkerSpawner.init();
+        Sanity.init();
+        FlashlightLights.init();
         BackroomsCommand.init();
         LOGGER.info("You noclipped out of reality...");
     }

@@ -15,5 +15,10 @@ public final class ModWorldgen {
         Registry.register(Registries.CHUNK_GENERATOR, BackroomsMod.id("level0"), Level0ChunkGenerator.CODEC);
     }
 
+    /** Any Backrooms level (every dimension this mod adds). */
+    public static boolean isBackrooms(World world) {
+        return world.getRegistryKey().getValue().getNamespace().equals(BackroomsMod.MOD_ID);
+    }
+
     private ModWorldgen() {}
 }

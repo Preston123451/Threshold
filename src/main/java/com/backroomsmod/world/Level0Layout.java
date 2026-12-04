@@ -1,0 +1,106 @@
+package com.backroomsmod.world;
+
+/**
+ * Pure, deterministic description of Level 0's layout. Every block position can be asked
+ * "is this a wall?" without knowing about neighbouring chunks, so chunks always line up.
+ *
+ * The world is a grid of 8x8 cells. Walls sit on the grid lines; each wall segment is present
+ * or not at random and usually has a 2-wide doorway. Cells are grouped into regions that change
+ * the feel: normal rooms, open pillar halls, dense corridors, and dark zones with dead lights.
+ */
+public final class Level0Layout {
+    public static final int FLOOR_Y = 1;   // carpet layer
+    public static final int CEILING_Y = 6; // ceiling tiles / lights
+    public static final int CELL = 8;
+    private static final int REGION_CELLS = 6;
+    private static final long SEED = 0x6261636B726F6F6DL;
+
+    public enum Region { NORMAL, OPEN_HALL, DENSE, DARK }
+    public enum Light { NONE, LIT, BROKEN }
+
+    public static Region region(int cx, int cz) {
+        double r = rand(Math.floorDiv(cx, REGION_CELLS), Math.floorDiv(cz, REGION_CELLS), 1);
+        if (r < 0.60) return Region.NORMAL;
+        if (r < 0.75) return Region.OPEN_HALL;
+        if (r < 0.87) return Region.DENSE;
+        return Region.DARK;
+    }
+
+    /** Wall segment starting at grid point (i, j). alongZ = runs from (i,j) towards (i,j+1). */
+    private static boolean segment(int i, int j, boolean alongZ) {
+        double p = switch (region(i, j)) {
+            case OPEN_HALL -> 0.0;
+            case DENSE -> 0.8;
+            default -> 0.5;
+        };
+        return rand(i, j, alongZ ? 2 : 3) < p;
+    }
+
+    /** Doorway offset inside a segment (1..5, spans offset and offset+1), or -1 for a solid wall. */
+    private static int door(int i, int j, boolean alongZ) {
+        if (rand(i, j, alongZ ? 4 : 5) < 0.25) return -1;
+        return 1 + (int) (rand(i, j, alongZ ? 6 : 7) * 5);
+    }
+
+    public static boolean isWall(int x, int z) {
+        int lx = Math.floorMod(x, CELL), lz = Math.floorMod(z, CELL);
+        int cx = Math.floorDiv(x, CELL), cz = Math.floorDiv(z, CELL);
+        if (lx == 0 && lz == 0) {
+            if (segment(cx, cz, true) || segment(cx, cz - 1, true)
+                    || segment(cx, cz, false) || segment(cx - 1, cz, false)) return true;
+            return region(cx, cz) == Region.OPEN_HALL && rand(cx, cz, 8) < 0.55; // lone pillar
+        }
+        if (lx == 0) {
+            if (!segment(cx, cz, true)) return false;
+            int d = door(cx, cz, true);
+            return !(d >= 0 && (lz == d || lz == d + 1));
+        }
+        if (lz == 0) {
+            if (!segment(cx, cz, false)) return false;
+            int d = door(cx, cz, false);
+            return !(d >= 0 && (lx == d || lx == d + 1));
+        }
+        return false;
+    }
+
+    public static boolean isOpen(int x, int z) {
+        return !isWall(x, z);
+    }
+
+    public static boolean isStained(int x, int z) {
+        return rand(x, z, 11) < 0.12;
+    }
+
+    /** Fluorescent panels: 2 blocks long, one per cell, in the cell's middle. */
+    public static Light light(int x, int z) {
+        int lx = Math.floorMod(x, CELL), lz = Math.floorMod(z, CELL);
+        if (lz != 4 || (lx != 3 && lx != 4)) return Light.NONE;
+        int cx = Math.floorDiv(x, CELL), cz = Math.floorDiv(z, CELL);
+        double r = rand(cx, cz, 9);
+        if (region(cx, cz) == Region.DARK) {
+            return r < 0.12 ? Light.LIT : r < 0.35 ? Light.BROKEN : Light.NONE;
+        }
+        return r < 0.06 ? Light.NONE : r < 0.13 ? Light.BROKEN : Light.LIT;
+    }
+
+    /** Rare supply barrel in a cell corner. */
+    public static boolean isSupply(int x, int z) {
+        if (Math.floorMod(x, CELL) != 2 || Math.floorMod(z, CELL) != 2) return false;
+        return rand(Math.floorDiv(x, CELL), Math.floorDiv(z, CELL), 10) < 0.045;
+    }
+
+    // --- hashing -----------------------------------------------------------------------------
+
+    private static double rand(int a, int b, int salt) {
+        return (hash(a, b, salt) >>> 11) * 0x1.0p-53;
+    }
+
+    private static long hash(int a, int b, int salt) {
+        long h = SEED ^ (a * 0x9E3779B97F4A7C15L) ^ (b * 0xC2B2AE3D27D4EB4FL) ^ (salt * 0x165667B19E3779F9L);
+        h = (h ^ (h >>> 30)) * 0xBF58476D1CE4E5B9L;
+        h = (h ^ (h >>> 27)) * 0x94D049BB133111EBL;
+        return h ^ (h >>> 31);
+    }
+
+    private Level0Layout() {}
+}

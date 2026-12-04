@@ -1,0 +1,8 @@
+{
+  "required": true,
+  "package": "com.backroomsmod.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [],
+  "client": ["client.BackgroundRendererMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

@@ -1,0 +1,37 @@
+{
+  "ambient.level0.hum": {
+    "sounds": [
+      {
+        "name": "backrooms:level0_hum",
+        "volume": 0.7
+      }
+    ],
+    "subtitle": "subtitles.backrooms.ambient.level0.hum"
+  },
+  "ambient.level0.mood": {
+    "sounds": [
+      "backrooms:distant_thud_1",
+      "backrooms:distant_thud_2"
+    ],
+    "subtitle": "subtitles.backrooms.ambient.level0.mood"
+  },
+  "block.fluorescent_light.flicker": {
+    "sounds": [
+      "backrooms:flicker_1",
+      "backrooms:flicker_2"
+    ],
+    "subtitle": "subtitles.backrooms.block.fluorescent_light.flicker"
+  },
+  "event.noclip": {
+    "sounds": [
+      "backrooms:noclip"
+    ],
+    "subtitle": "subtitles.backrooms.event.noclip"
+  },
+  "entity.stalker.attack": {
+    "sounds": [
+      "backrooms:stalker_attack"
+    ],
+    "subtitle": "subtitles.backrooms.entity.stalker.attack"
+  }
+}

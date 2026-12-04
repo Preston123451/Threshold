@@ -1,0 +1,99 @@
+# Backrooms Mod — Roadmap
+
+Fabric, Minecraft 1.21.x. Check things off as they're done. Add ideas anywhere —
+the **Ideas inbox** at the bottom is for anything not sorted yet.
+
+---
+
+## v0.1 — First playable (Level 0)
+- [ ] Project setup (Fabric, Gradle, dev client runs)
+- [ ] Level 0 dimension — endless yellow maze generator
+- [ ] Blocks: yellow wallpaper, moist carpet, ceiling tile, fluorescent light
+- [ ] Noclip entry: small chance when suffocating in a wall
+- [ ] Fog + darker sky, no natural mob spawns
+- [ ] Ambient fluorescent hum (loops, louder near lights)
+- [ ] Flickering lights (random lights turn off/on)
+- [ ] Almond Water item (drinkable)
+- [ ] One entity: the Stalker (follows you, stops when looked at)
+
+## v0.2 — Survival
+- [ ] Sanity meter (HUD bar)
+  - [ ] Drains in darkness / when alone / near entities
+  - [ ] Almond Water restores it
+  - [ ] Low sanity: whispers, screen shake, fake footsteps, distortion shader
+- [ ] Flashlight + batteries
+- [ ] Supply crates with loot (spawn in rooms)
+- [ ] Lore notes / scraps of paper (random messages)
+- [ ] Death in the Backrooms → respawn in Level 0 (or Overworld — decide)
+
+## v0.3 — More levels
+- [ ] Level 1 — concrete warehouse, puddles, supply crates
+- [ ] Level 2 — hot narrow pipe tunnels, steam hazards
+- [ ] Level 37 "Poolrooms" — white tile, water, calm (no entities)
+- [ ] Level ! (Run For Your Life) — red-lit hallway chase
+- [ ] Level transitions: doors, falling through floor, noclip again
+- [ ] Exit back to the Overworld (rare door / item)
+
+## v0.4 — Entities
+- [ ] Smiler — glowing grin in dark areas, attacks if light goes out
+- [ ] Hound — fast chaser, hears sprinting
+- [ ] Lurker — only moves when you aren't looking
+- [ ] Partygoer-style entity (balloons, party level)
+- [ ] Friendly wanderer / trader (trades Almond Water, batteries)
+- [ ] Entity sounds + jumpscares (toggleable in config)
+
+## v0.5 — Polish
+- [ ] Custom textures for everything (no placeholders)
+- [ ] Sound design pass (hum, distant footsteps, buzzing, echoes)
+- [ ] Config file (sanity rate, noclip chance, jumpscares on/off)
+- [ ] Advancements ("No-clip", "Wet Carpet", "Escape", per level)
+- [ ] Multiplayer testing
+- [ ] Mod icon + description, release on Modrinth / CurseForge
+
+---
+
+## v0.6 — Mimics
+- [ ] Player Mimic — copies a player's skin + name, walks like them, turns hostile when close
+- [ ] Voice Mimic — replays sounds you made (doors, footsteps, eating) from the wrong direction
+- [ ] Wanderer Mimic — looks like the friendly trader, but its eyes don't blink / it doesn't cast light
+- [ ] Item Mimic — fake Almond Water bottle / supply crate that bites when you open it
+- [ ] Exit Mimic — a fake "exit door" that leads deeper instead of out
+- [ ] Mimic tells: subtle giveaways (stiff walk, no footstep sound, wrong name color) so careful players can spot them
+
+## v0.7 — New entities
+- [ ] Flicker — only exists while lights are off; lights flicker harder as it gets close
+- [ ] Carpet Crawler — hides flat under moist carpet, bumps along under the floor
+- [ ] Faceling-style drifter — faceless humanoid, ignores you unless you shine a light on it
+- [ ] Camera Man — follows you at a distance, only visible through the camcorder
+- [ ] Ceiling Watcher — hangs in missing ceiling tiles, drops on players who stand still
+- [ ] Static Hound — pack chaser, comes with a burst of TV static audio
+
+## v0.8 — Custom levels (original)
+- [ ] Level "Blue Hour" — endless empty school hallways at dusk, lockers, distant bell
+- [ ] Level "Parking Deep" — infinite multi-floor parking garage, car alarms, sodium lights
+- [ ] Level "Closing Time" — dead mall, dark storefronts, escalators going nowhere, muzak
+- [ ] Level "Hotel Vacancy" — carpeted hotel corridors with door numbers that don't make sense
+- [ ] Level "Static Office" — cubicle farm, CRT monitors showing your own back
+- [ ] Level "Drained" — empty pool complex, dry tiles, a single pool that's way too deep
+
+## v0.9 — Footage-inspired levels (YouTube found-footage style)
+Original designs inspired by the general look of popular Backrooms videos — not copies of any one series.
+- [ ] VHS camcorder item: found-footage overlay (scanlines, timestamp, REC dot, tracking glitches)
+- [ ] Research facility level — sterile corridors, glass observation rooms, abandoned lab equipment, warning signs
+- [ ] Office complex level — grey cubicles, humming vending machines, stair wells that loop
+- [ ] Classic pool rooms — white tile, warm light from nowhere, water that echoes
+- [ ] Red-light chase corridor — something is always behind you, ends in a door that may or may not open
+- [ ] "Tape" collectibles — find tapes that play short eerie audio logs and unlock map hints
+- [ ] Footage-style cutscene when you first noclip (camera drop, static, then Level 0)
+
+## Later / maybe
+- [ ] More levels (Level 3 electrical station, Level 4 office, Level 6 lights out, Level 11 city, Level 974 kitty)
+- [ ] Backrooms "M.E.G." base / safe zone with NPCs
+- [ ] Map / compass that kinda works (glitchy)
+- [ ] VHS camcorder filter mode (found-footage overlay)
+- [ ] Craftable Backrooms blocks for building in the Overworld
+- [ ] Hardcore mode: noclip chance is much higher
+
+## Ideas inbox
+<!-- dump new ideas here, sort them later -->
+- 

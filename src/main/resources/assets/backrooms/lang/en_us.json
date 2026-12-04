@@ -1,0 +1,18 @@
+{
+  "itemGroup.backrooms": "Backrooms",
+  "block.backrooms.yellow_wallpaper": "Yellow Wallpaper",
+  "block.backrooms.stained_wallpaper": "Water-Stained Wallpaper",
+  "block.backrooms.moist_carpet": "Moist Carpet",
+  "block.backrooms.ceiling_tile": "Ceiling Tile",
+  "block.backrooms.fluorescent_light": "Fluorescent Light",
+  "item.backrooms.almond_water": "Almond Water",
+  "item.backrooms.stalker_spawn_egg": "Stalker Spawn Egg",
+  "entity.backrooms.stalker": "Stalker",
+  "message.backrooms.noclip": "You noclipped out of reality...",
+  "message.backrooms.leave": "You woke up. It was just a dream... right?",
+  "subtitles.backrooms.ambient.level0.hum": "Fluorescent lights hum",
+  "subtitles.backrooms.ambient.level0.mood": "Something thuds in the distance",
+  "subtitles.backrooms.block.fluorescent_light.flicker": "Light flickers",
+  "subtitles.backrooms.event.noclip": "Reality gives way",
+  "subtitles.backrooms.entity.stalker.attack": "Stalker strikes"
+}

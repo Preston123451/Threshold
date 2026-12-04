@@ -1,0 +1,22 @@
+package com.backroomsmod.entity;
+
+import com.backroomsmod.BackroomsMod;
+import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.SpawnGroup;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.Registry;
+
+public final class ModEntities {
+    public static final EntityType<StalkerEntity> STALKER = Registry.register(Registries.ENTITY_TYPE,
+            BackroomsMod.id("stalker"),
+            EntityType.Builder.create(StalkerEntity::new, SpawnGroup.MONSTER)
+                    .dimensions(0.6f, 2.6f)
+                    .eyeHeight(2.35f)
+                    .maxTrackingRange(10)
+                    .build("stalker"));
+
+    public static void init() {
+        FabricDefaultAttributeRegistry.register(STALKER, StalkerEntity.createAttributes());
+    }
+}

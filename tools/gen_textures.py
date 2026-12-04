@@ -345,3 +345,111 @@ vig = np.zeros((V, V, 4))
 vig[..., 0] = 10; vig[..., 1] = 6; vig[..., 2] = 4
 vig[..., 3] = alpha
 save(vig, "textures/gui/insanity_vignette.png")
+
+
+# ================================ v0.3: new levels ================================
+rng = np.random.default_rng(2024)
+
+# Level 1
+dc = tex((112, 114, 116), 7)
+for _ in range(6):                                   # damp dark patches
+    y, x = rng.integers(0, 16, 2)
+    dc[max(0, y - 1):y + 2, max(0, x - 1):x + 2] -= 16
+dc[7, :] -= 8                                         # expansion joint
+save(dc, "textures/block/damp_concrete.png")
+cw = tex((138, 138, 136), 5)
+for y in range(16):
+    cw[y, :] += 3 * np.sin(y * 0.9)                   # form-board lines
+cw[[3, 11], 3] = cw[[3, 11], 12] = (90, 90, 90)       # form-tie holes
+cw[12:16, :] -= np.linspace(0, 18, 4)[:, None, None]  # water stain at the bottom
+save(cw, "textures/block/concrete_wall.png")
+
+# Level 2
+pw = tex((70, 56, 44), 4)
+for top, color in ((1, (122, 84, 52)), (6, (96, 98, 100)), (11, (132, 70, 40))):
+    pw[top:top + 4, :] = color
+    pw[top, :] += 25                                  # highlight
+    pw[top + 3, :] -= 30                              # shadow
+    pw[top:top + 4, rng.integers(2, 14)] -= 40        # joint / clamp
+pw += noise(16, 16, 4)
+pw[[9, 10], 4] = (40, 90, 60)                          # verdigris drip
+save(pw, "textures/block/pipe_wall.png")
+mg = tex((84, 86, 90), 3)
+for i in range(16):
+    if i % 3 == 0:
+        mg[i, :] = (36, 36, 38)
+        mg[:, i] = (36, 36, 38)
+mg += noise(16, 16, 3)
+save(mg, "textures/block/metal_grate.png")
+wl = tex((60, 40, 30), 3)
+wl[3:13, 3:13] = (255, 150, 40)
+wl[5:11, 5:11] = (255, 200, 90)
+wl[3:13, [3, 12]] = wl[[3, 12], 3:13] = (40, 30, 26)
+save(wl, "textures/block/warning_lamp.png")
+sv = mg.copy()
+sv[2:14, 2:14] = (30, 30, 32)
+for i in range(3, 13, 3):
+    sv[i, 3:13] = (110, 112, 116)
+sv[2:14, [2, 13]] = sv[[2, 13], 2:14] = (150, 80, 40)  # rusty rim
+save(sv, "textures/block/steam_vent.png")
+
+# Poolrooms
+pt = solid(16, 16, (236, 240, 238)) + noise(16, 16, 2)
+for i in (0, 8):
+    pt[i, :] = (196, 206, 206)
+    pt[:, i] = (196, 206, 206)
+pt[3, 4] = pt[12, 11] = (226, 232, 232)
+save(pt, "textures/block/pool_tile.png")
+pl = solid(16, 16, (252, 254, 250)) + noise(16, 16, 1)
+pl[0, :] = pl[:, 0] = (214, 220, 220)
+save(pl, "textures/block/pool_light.png")
+
+# Level !
+el = tex((70, 20, 20), 3)
+el[4:12, 2:14] = (255, 60, 50)
+el[6:10, 4:12] = (255, 140, 120)
+save(el, "textures/block/emergency_light.png")
+
+# Exit door (two halves): grey steel door, push bar, glowing EXIT sign on top
+door = tex((96, 100, 104), 3)
+door[:, [0, 15]] = (60, 62, 64)
+door_bottom = door.copy()
+door_bottom[0:2, :] = (60, 62, 64)
+door_bottom[3:5, 2:14] = (170, 172, 176)               # push bar
+door_bottom[3:5, 2] = door_bottom[3:5, 13] = (60, 62, 64)
+door_bottom[14:16, :] -= 20                            # kick plate
+save(door_bottom, "textures/block/exit_door_bottom.png")
+door_top = door.copy()
+door_top[2:7, 3:13] = (30, 20, 20)                     # sign
+for x in (4, 7, 9, 11):                                # crude "EXIT"
+    door_top[3:6, x] = (80, 255, 110)
+door_top[3, 5] = door_top[5, 5] = door_top[4, 5] = (80, 255, 110)
+door_top[9:14, 5:11] = (150, 170, 180)                 # wired glass window
+door_top[11, 5:11] = (110, 120, 130)
+door_top[9:14, 8] = (110, 120, 130)
+save(door_top, "textures/block/exit_door_top.png")
+icon = np.zeros((16, 16, 4), float)
+icon[1:15, 4:12, :3] = door_bottom[1:15, 4:12] * 0 + (96, 100, 104)
+icon[1:15, 4:12, 3] = 255
+icon[2:4, 5:11, :3] = (80, 255, 110)
+icon[9, 5:11, :3] = (170, 172, 176)
+icon[1:15, [4, 11], :3] = (50, 52, 54)
+icon[[1, 14], 4:12, :3] = (50, 52, 54)
+save(icon, "textures/item/exit_door.png")
+
+# Hollow: pale, chalky body, sunken red eyes
+hk = np.zeros((64, 64, 4), float)
+body = np.zeros((32, 64, 3)) + (206, 200, 190) + rng.normal(0, 6, (32, 64, 1))
+hk[0:32, :, :3] = body
+hk[0:32, :, 3] = 255
+hk[0:16, 32:64, 3] = 0
+hk[8:16, 8:16, :3] = (184, 176, 166)
+hk[10:13, 9:11, :3] = (40, 10, 10)
+hk[10:13, 13:15, :3] = (40, 10, 10)
+hk[13:16, 9:15, :3] = (60, 20, 20)                     # gaping mouth
+hk[16:32, 16:40, :3] -= 30                             # darker torso/arms (grime)
+heyes = np.zeros((64, 64, 4), float)
+heyes[11, 9:11] = heyes[11, 13:15] = (255, 40, 30, 255)
+hk[11, 9:11, :3] = hk[11, 13:15, :3] = (255, 40, 30)
+save(hk, "textures/entity/hollow.png")
+save(heyes, "textures/entity/hollow_eyes.png")

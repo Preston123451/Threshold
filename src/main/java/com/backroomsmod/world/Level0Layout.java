@@ -109,6 +109,18 @@ public final class Level0Layout {
         return r < 0.06 ? Light.NONE : r < 0.13 ? Light.BROKEN : Light.LIT;
     }
 
+    /** Exit doors set into solid wall segments (2 blocks tall at y=2..3). */
+    public static boolean isExitDoor(int x, int z) {
+        int lx = Math.floorMod(x, CELL), lz = Math.floorMod(z, CELL);
+        if ((lx == 0) == (lz == 0)) return false; // grid point or open floor
+        if (!isWall(x, z)) return false;
+        int cx = Math.floorDiv(x, CELL), cz = Math.floorDiv(z, CELL);
+        boolean alongZ = lx == 0;
+        if (rand(cx, cz, alongZ ? 13 : 14) >= 0.025) return false;
+        int slot = 1 + (int) (rand(cx, cz, alongZ ? 15 : 16) * 6);
+        return (alongZ ? lz : lx) == slot;
+    }
+
     /** Rare supply crate in a cell corner. */
     public static boolean isSupply(int x, int z) {
         if (Math.floorMod(x, CELL) != 2 || Math.floorMod(z, CELL) != 2) return false;

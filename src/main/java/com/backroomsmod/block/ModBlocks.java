@@ -29,6 +29,37 @@ public final class ModBlocks {
                     .luminance(FluorescentLightBlock::lightLevel)
                     .ticksRandomly()));
 
+    // --- Level 1: warehouse ---
+    public static final Block CONCRETE_FLOOR = register("damp_concrete",
+            new Block(structure(MapColor.STONE_GRAY, BlockSoundGroup.STONE)));
+    public static final Block CONCRETE_WALL = register("concrete_wall",
+            new Block(structure(MapColor.GRAY, BlockSoundGroup.STONE)));
+
+    // --- Level 2: pipe tunnels ---
+    public static final Block PIPE_WALL = register("pipe_wall",
+            new Block(structure(MapColor.TERRACOTTA_BROWN, BlockSoundGroup.METAL)));
+    public static final Block METAL_GRATE = register("metal_grate",
+            new Block(structure(MapColor.IRON_GRAY, BlockSoundGroup.METAL)));
+    public static final Block WARNING_LAMP = register("warning_lamp",
+            new Block(structure(MapColor.ORANGE, BlockSoundGroup.GLASS).luminance(s -> 9)));
+    public static final Block STEAM_VENT = register("steam_vent",
+            new SteamVentBlock(structure(MapColor.IRON_GRAY, BlockSoundGroup.METAL)));
+
+    // --- The Poolrooms ---
+    public static final Block POOL_TILE = register("pool_tile",
+            new Block(structure(MapColor.WHITE, BlockSoundGroup.STONE)));
+    public static final Block POOL_LIGHT = register("pool_light",
+            new Block(structure(MapColor.WHITE, BlockSoundGroup.GLASS).luminance(s -> 15)));
+
+    // --- Level ! ---
+    public static final Block EMERGENCY_LIGHT = register("emergency_light",
+            new Block(structure(MapColor.RED, BlockSoundGroup.GLASS).luminance(s -> 11)));
+
+    // --- Between levels ---
+    public static final Block EXIT_DOOR = register("exit_door",
+            new ExitDoorBlock(structure(MapColor.IRON_GRAY, BlockSoundGroup.METAL)
+                    .luminance(s -> s.get(ExitDoorBlock.HALF) == net.minecraft.block.enums.DoubleBlockHalf.UPPER ? 6 : 0)));
+
     // --- Furniture: breakable, drops itself ---------------------------------------------------
     public static final Block OFFICE_CHAIR = register("office_chair",
             new OfficeChairBlock(furniture(MapColor.BLACK, BlockSoundGroup.WOOL)));

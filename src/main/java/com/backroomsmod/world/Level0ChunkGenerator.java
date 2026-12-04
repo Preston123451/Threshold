@@ -1,16 +1,14 @@
 package com.backroomsmod.world;
 
 import com.backroomsmod.BackroomsMod;
+import com.backroomsmod.block.ExitDoorBlock;
 import com.backroomsmod.block.FluorescentLightBlock;
 import com.backroomsmod.block.FurnitureBlock;
-import com.backroomsmod.block.StorageBlock;
 import com.backroomsmod.block.ModBlocks;
 import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
-import net.minecraft.inventory.LootableInventory;
+import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.loot.LootTable;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
@@ -18,47 +16,30 @@ import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.random.Random;
-import net.minecraft.world.ChunkRegion;
-import net.minecraft.world.HeightLimitView;
-import net.minecraft.world.Heightmap;
 import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.biome.Biome;
-import net.minecraft.world.biome.source.BiomeAccess;
-import net.minecraft.world.biome.source.FixedBiomeSource;
-import net.minecraft.world.chunk.Chunk;
-import net.minecraft.world.gen.GenerationStep;
-import net.minecraft.world.gen.StructureAccessor;
-import net.minecraft.world.gen.chunk.Blender;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
-import net.minecraft.world.gen.chunk.VerticalBlockSample;
-import net.minecraft.world.gen.noise.NoiseConfig;
 
-import java.util.List;
-import java.util.concurrent.CompletableFuture;
-
-/** Builds Level 0 column by column from {@link Level0Layout}. */
-public class Level0ChunkGenerator extends ChunkGenerator {
-    public static final MapCodec<Level0ChunkGenerator> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
-            Biome.REGISTRY_CODEC.fieldOf("biome").forGetter(g -> g.biome)
-    ).apply(i, Level0ChunkGenerator::new));
+/** Level 0: the yellow rooms. Layout comes from {@link Level0Layout}. */
+public class Level0ChunkGenerator extends BackroomsChunkGenerator {
+    public static final MapCodec<Level0ChunkGenerator> CODEC = codecFor(Level0ChunkGenerator::new);
 
     public static final RegistryKey<LootTable> SUPPLY_LOOT =
             RegistryKey.of(RegistryKeys.LOOT_TABLE, BackroomsMod.id("chests/level0_supplies"));
     public static final RegistryKey<LootTable> OFFICE_LOOT =
             RegistryKey.of(RegistryKeys.LOOT_TABLE, BackroomsMod.id("chests/office_cabinet"));
 
-    private static final int MIN_Y = 0;
-    private static final int HEIGHT = 16;
-
-    private final RegistryEntry<Biome> biome;
-
     public Level0ChunkGenerator(RegistryEntry<Biome> biome) {
-        super(new FixedBiomeSource(biome));
-        this.biome = biome;
+        super(biome);
     }
 
-    /** The block at a given position, for y in [MIN_Y, MIN_Y + HEIGHT). */
-    private static BlockState stateAt(int x, int y, int z) {
+    @Override
+    protected int worldHeight() {
+        return 16;
+    }
+
+    @Override
+    protected BlockState stateAt(int x, int y, int z) {
         if (y == 0 || y == Level0Layout.CEILING_Y + 1) return Blocks.BEDROCK.getDefaultState();
         if (y > Level0Layout.CEILING_Y + 1) return Blocks.AIR.getDefaultState();
         if (y == Level0Layout.CEILING_Y) {
@@ -70,6 +51,10 @@ public class Level0ChunkGenerator extends ChunkGenerator {
             };
         }
         if (Level0Layout.isWall(x, z)) {
+            if ((y == 2 || y == 3) && Level0Layout.isExitDoor(x, z)) {
+                return ModBlocks.EXIT_DOOR.getDefaultState()
+                        .with(ExitDoorBlock.HALF, y == 2 ? DoubleBlockHalf.LOWER : DoubleBlockHalf.UPPER);
+            }
             // Water damage creeps up from the floor.
             boolean stained = y <= Level0Layout.FLOOR_Y + 1 && Level0Layout.isStained(x, z);
             return (stained ? ModBlocks.STAINED_WALLPAPER : ModBlocks.YELLOW_WALLPAPER).getDefaultState();
@@ -81,33 +66,7 @@ public class Level0ChunkGenerator extends ChunkGenerator {
     }
 
     @Override
-    public CompletableFuture<Chunk> populateNoise(Blender blender, NoiseConfig noiseConfig,
-                                                  StructureAccessor structureAccessor, Chunk chunk) {
-        BlockPos.Mutable pos = new BlockPos.Mutable();
-        Heightmap oceanFloor = chunk.getHeightmap(Heightmap.Type.OCEAN_FLOOR_WG);
-        Heightmap worldSurface = chunk.getHeightmap(Heightmap.Type.WORLD_SURFACE_WG);
-        int startX = chunk.getPos().getStartX();
-        int startZ = chunk.getPos().getStartZ();
-        for (int dx = 0; dx < 16; dx++) {
-            for (int dz = 0; dz < 16; dz++) {
-                int x = startX + dx, z = startZ + dz;
-                for (int y = MIN_Y; y <= Level0Layout.CEILING_Y + 1; y++) {
-                    BlockState state = stateAt(x, y, z);
-                    if (state.isAir()) continue;
-                    chunk.setBlockState(pos.set(dx, y, dz), state, false);
-                    oceanFloor.trackUpdate(dx, y, dz, state);
-                    worldSurface.trackUpdate(dx, y, dz, state);
-                }
-            }
-        }
-        return CompletableFuture.completedFuture(chunk);
-    }
-
-    @Override
-    public void generateFeatures(StructureWorldAccess world, Chunk chunk, StructureAccessor structureAccessor) {
-        int startX = chunk.getPos().getStartX();
-        int startZ = chunk.getPos().getStartZ();
-        Random random = world.getRandom();
+    protected void decorate(StructureWorldAccess world, int startX, int startZ, Random random) {
         // A 16x16 chunk holds exactly 2x2 cells, so everything below stays inside this chunk.
         for (int cx = startX / Level0Layout.CELL; cx < (startX + 16) / Level0Layout.CELL; cx++) {
             for (int cz = startZ / Level0Layout.CELL; cz < (startZ + 16) / Level0Layout.CELL; cz++) {
@@ -119,8 +78,8 @@ public class Level0ChunkGenerator extends ChunkGenerator {
                                     .with(FurnitureBlock.FACING, Direction.Type.HORIZONTAL.random(random)));
                     case NONE -> {
                         if (Level0Layout.isSupply(ox + 2, oz + 2)) {
-                            placeContainer(world, ox + 2, oz + 2, ModBlocks.SUPPLY_CRATE, Direction.Type.HORIZONTAL.random(random),
-                                    SUPPLY_LOOT, random);
+                            placeContainer(world, new BlockPos(ox + 2, Level0Layout.FLOOR_Y + 1, oz + 2),
+                                    ModBlocks.SUPPLY_CRATE, Direction.Type.HORIZONTAL.random(random), SUPPLY_LOOT, random);
                         }
                     }
                 }
@@ -153,9 +112,11 @@ public class Level0ChunkGenerator extends ChunkGenerator {
                 }
             }
         }
-        placeContainer(world, ox + 7, oz + 1, ModBlocks.FILING_CABINET, Direction.WEST, OFFICE_LOOT, random);
+        placeContainer(world, new BlockPos(ox + 7, Level0Layout.FLOOR_Y + 1, oz + 1),
+                ModBlocks.FILING_CABINET, Direction.WEST, OFFICE_LOOT, random);
         if (random.nextBoolean()) {
-            placeContainer(world, ox + 1, oz + 7, ModBlocks.FILING_CABINET, Direction.EAST, OFFICE_LOOT, random);
+            placeContainer(world, new BlockPos(ox + 1, Level0Layout.FLOOR_Y + 1, oz + 7),
+                    ModBlocks.FILING_CABINET, Direction.EAST, OFFICE_LOOT, random);
         }
     }
 
@@ -163,39 +124,14 @@ public class Level0ChunkGenerator extends ChunkGenerator {
         world.setBlockState(new BlockPos(x, Level0Layout.FLOOR_Y + 1, z), state, 2);
     }
 
-    private static void placeContainer(StructureWorldAccess world, int x, int z, Block block, Direction facing,
-                                       RegistryKey<LootTable> loot, Random random) {
-        BlockPos pos = new BlockPos(x, Level0Layout.FLOOR_Y + 1, z);
-        world.setBlockState(pos, block.getDefaultState().with(StorageBlock.FACING, facing), 2);
-        if (world.getBlockEntity(pos) instanceof LootableInventory inv) {
-            inv.setLootTable(loot, random.nextLong());
-        }
+    @Override
+    protected String debugText(BlockPos pos) {
+        return "Backrooms Level 0 region: " + Level0Layout.region(
+                Math.floorDiv(pos.getX(), Level0Layout.CELL), Math.floorDiv(pos.getZ(), Level0Layout.CELL));
     }
 
     @Override
-    public int getHeight(int x, int z, Heightmap.Type heightmap, HeightLimitView world, NoiseConfig noiseConfig) {
-        return Level0Layout.CEILING_Y + 2;
+    protected MapCodec<? extends ChunkGenerator> getCodec() {
+        return CODEC;
     }
-
-    @Override
-    public VerticalBlockSample getColumnSample(int x, int z, HeightLimitView world, NoiseConfig noiseConfig) {
-        BlockState[] states = new BlockState[HEIGHT];
-        for (int y = 0; y < HEIGHT; y++) states[y] = stateAt(x, MIN_Y + y, z);
-        return new VerticalBlockSample(MIN_Y, states);
-    }
-
-    @Override
-    public void getDebugHudText(List<String> text, NoiseConfig noiseConfig, BlockPos pos) {
-        text.add("Backrooms Level 0 region: " + Level0Layout.region(
-                Math.floorDiv(pos.getX(), Level0Layout.CELL), Math.floorDiv(pos.getZ(), Level0Layout.CELL)));
-    }
-
-    @Override protected MapCodec<? extends ChunkGenerator> getCodec() { return CODEC; }
-    @Override public void carve(ChunkRegion chunkRegion, long seed, NoiseConfig noiseConfig, BiomeAccess biomeAccess,
-                                StructureAccessor structureAccessor, Chunk chunk, GenerationStep.Carver carverStep) {}
-    @Override public void buildSurface(ChunkRegion region, StructureAccessor structures, NoiseConfig noiseConfig, Chunk chunk) {}
-    @Override public void populateEntities(ChunkRegion region) {}
-    @Override public int getWorldHeight() { return HEIGHT; }
-    @Override public int getSeaLevel() { return MIN_Y; }
-    @Override public int getMinimumY() { return MIN_Y; }
 }

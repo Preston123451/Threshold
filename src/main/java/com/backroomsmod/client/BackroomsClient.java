@@ -26,7 +26,8 @@ public class BackroomsClient implements ClientModInitializer {
     public void onInitializeClient() {
         EntityModelLayerRegistry.registerModelLayer(STALKER_LAYER,
                 () -> TexturedModelData.of(BipedEntityModel.getModelData(Dilation.NONE, 0f), 64, 64));
-        EntityRendererRegistry.register(ModEntities.STALKER, StalkerRenderer::new);
+        EntityRendererRegistry.register(ModEntities.STALKER, ctx -> new StalkerRenderer<>(ctx, "stalker", 0.85f, 1.3f));
+        EntityRendererRegistry.register(ModEntities.HOLLOW, ctx -> new StalkerRenderer<>(ctx, "hollow", 0.75f, 1.12f));
         EntityRendererRegistry.register(ModEntities.SEAT, EmptyEntityRenderer::new);
 
         ModelPredicateProviderRegistry.register(ModItems.FLASHLIGHT, BackroomsMod.id("on"),

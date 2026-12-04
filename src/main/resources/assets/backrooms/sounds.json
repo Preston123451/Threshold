@@ -47,5 +47,41 @@
       "backrooms:heartbeat"
     ],
     "subtitle": "subtitles.backrooms.ambient.hallucination.heartbeat"
+  },
+  "ambient.level1.loop": {
+    "sounds": [
+      {
+        "name": "backrooms:level1_loop",
+        "volume": 0.7
+      }
+    ],
+    "subtitle": "subtitles.backrooms.ambient.level1.loop"
+  },
+  "ambient.level2.loop": {
+    "sounds": [
+      {
+        "name": "backrooms:level2_loop",
+        "volume": 0.7
+      }
+    ],
+    "subtitle": "subtitles.backrooms.ambient.level2.loop"
+  },
+  "ambient.poolrooms.loop": {
+    "sounds": [
+      {
+        "name": "backrooms:poolrooms_loop",
+        "volume": 0.7
+      }
+    ],
+    "subtitle": "subtitles.backrooms.ambient.poolrooms.loop"
+  },
+  "ambient.run.loop": {
+    "sounds": [
+      {
+        "name": "backrooms:run_loop",
+        "volume": 0.7
+      }
+    ],
+    "subtitle": "subtitles.backrooms.ambient.run.loop"
   }
 }

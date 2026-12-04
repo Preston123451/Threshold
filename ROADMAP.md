@@ -17,26 +17,32 @@ the **Ideas inbox** at the bottom is for anything not sorted yet.
 - [x] One entity: the Stalker (follows you, stops when looked at)
 
 ## v0.2 — Survival
-- [ ] Sanity meter (HUD bar)
-  - [ ] Drains in darkness / when alone / near entities
-  - [ ] Almond Water restores it
-  - [ ] Low sanity: whispers, screen shake, fake footsteps, distortion shader
-- [ ] Flashlight + batteries
-- [ ] Supply crates with loot (spawn in rooms)
-- [ ] Lore notes / scraps of paper (random messages)
-- [ ] Death in the Backrooms → respawn in Level 0 (or Overworld — decide)
+- [x] Sanity meter (HUD bar)
+  - [x] Drains in darkness / when alone / near entities
+  - [x] Almond Water restores it
+  - [x] Low sanity: whispers, screen shake, fake footsteps, distortion shader
+- [x] Flashlight + batteries
+- [x] Supply crates with loot (spawn in rooms)
+- [x] Lore notes / scraps of paper (random messages)
+- [x] Death in the Backrooms → respawn in Level 0 (decided: you stay trapped)
 
 ## v0.3 — More levels
-- [ ] Level 1 — concrete warehouse, puddles, supply crates
-- [ ] Level 2 — hot narrow pipe tunnels, steam hazards
-- [ ] Level 37 "Poolrooms" — white tile, water, calm (no entities)
-- [ ] Level ! (Run For Your Life) — red-lit hallway chase
-- [ ] Level transitions: doors, falling through floor, noclip again
-- [ ] Exit back to the Overworld (rare door / item)
+- [x] Level 1 — concrete warehouse, puddles, supply crates
+- [x] Level 2 — hot narrow pipe tunnels, steam hazards
+- [x] Level 37 "Poolrooms" — white tile, water, calm (no entities)
+- [x] Level ! (Run For Your Life) — red-lit hallway chase
+- [x] Level transitions: Exit Doors, falling through Level 2's floor, crouch-leaning into walls ("noclip again")
+- [x] Exit back to the Overworld (end door of Level !, rare Poolrooms doors)
+
+## v0.2 extras (added by request)
+- [x] Insanity: hallucinated footsteps/whispers/shrieks, fake Stalker, heartbeat, vignette
+- [x] Supply Crate + Filing Cabinet containers
+- [x] Rare offices (desks, CRT monitors, office chairs you can sit in, filing cabinets) + lone chairs
 
 ## v0.4 — Entities
 - [ ] Smiler — glowing grin in dark areas, attacks if light goes out
 - [ ] Hound — fast chaser, hears sprinting
+- [x] Hollow — the Level ! chaser (added in v0.3)
 - [ ] Lurker — only moves when you aren't looking
 - [ ] Partygoer-style entity (balloons, party level)
 - [ ] Friendly wanderer / trader (trades Almond Water, batteries)

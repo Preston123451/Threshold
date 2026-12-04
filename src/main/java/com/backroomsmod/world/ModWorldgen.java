@@ -4,15 +4,18 @@ import com.backroomsmod.BackroomsMod;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.RegistryKeys;
 import net.minecraft.world.World;
 
 public final class ModWorldgen {
-    /** Level 0 dimension. Its JSON lives in data/backrooms/dimension/level0.json. */
-    public static final RegistryKey<World> LEVEL0 = RegistryKey.of(RegistryKeys.WORLD, BackroomsMod.id("level0"));
+    /** Level 0 dimension. Level JSON lives in data/backrooms/dimension/. */
+    public static final RegistryKey<World> LEVEL0 = BackroomsLevel.LEVEL0.key;
 
     public static void init() {
         Registry.register(Registries.CHUNK_GENERATOR, BackroomsMod.id("level0"), Level0ChunkGenerator.CODEC);
+        Registry.register(Registries.CHUNK_GENERATOR, BackroomsMod.id("level1"), Level1ChunkGenerator.CODEC);
+        Registry.register(Registries.CHUNK_GENERATOR, BackroomsMod.id("level2"), Level2ChunkGenerator.CODEC);
+        Registry.register(Registries.CHUNK_GENERATOR, BackroomsMod.id("poolrooms"), PoolroomsChunkGenerator.CODEC);
+        Registry.register(Registries.CHUNK_GENERATOR, BackroomsMod.id("run"), RunChunkGenerator.CODEC);
     }
 
     /** Any Backrooms level (every dimension this mod adds). */

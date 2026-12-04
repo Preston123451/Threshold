@@ -8,6 +8,7 @@ import com.backroomsmod.item.ModComponents;
 import com.backroomsmod.item.ModItems;
 import com.backroomsmod.sanity.Sanity;
 import com.backroomsmod.world.BackroomsCommand;
+import com.backroomsmod.world.LevelTransitions;
 import com.backroomsmod.world.ModWorldgen;
 import com.backroomsmod.world.Noclip;
 import net.fabricmc.api.ModInitializer;
@@ -32,6 +33,7 @@ public class BackroomsMod implements ModInitializer {
         ModItems.init();
         ModWorldgen.init();
         Noclip.init();
+        LevelTransitions.init();
         StalkerSpawner.init();
         Sanity.init();
         FlashlightLights.init();

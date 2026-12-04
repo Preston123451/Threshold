@@ -16,7 +16,7 @@ import java.util.List;
 
 /** Scraps left behind by other wanderers. Right-click to read. */
 public class TornNoteItem extends Item {
-    public static final int NOTE_COUNT = 16;
+    public static final int NOTE_COUNT = 20;
 
     public TornNoteItem(Settings settings) {
         super(settings);

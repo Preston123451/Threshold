@@ -122,3 +122,56 @@ for start, f0, amp in ((0.0, 55, 1.0), (0.22, 48, 0.7)):
     a = int(start * SR)
     beat[a:a + len(tt)] += np.sin(2 * np.pi * f0 * tt) * np.exp(-tt * 22) * amp
 write("heartbeat", lowpass(beat, 12), peak=0.9)
+
+# ---------------- v0.3 level ambience (10 s seamless loops) ----------------
+L = 10.0
+t = t_axis(L)
+
+
+def loopable_noise(width):
+    n = lowpass(rng.normal(0, 1, len(t)), width)
+    f = int(SR * 0.5)
+    n[:f] = n[:f] * np.linspace(0, 1, f) + n[-f:] * np.linspace(1, 0, f)
+    return n
+
+
+def drip(at, pitch):
+    s = np.zeros(len(t))
+    tt = t_axis(0.25)
+    a = int(at * SR)
+    tone = np.sin(2 * np.pi * pitch * (1 + 0.6 * np.exp(-tt * 30)) * tt) * np.exp(-tt * 18)
+    s[a:a + len(tt)] = tone[: len(s) - a]
+    return s
+
+
+# Level 1: cold room tone, a distant machine thrum, irregular drips with an echo
+sig = loopable_noise(60) * 0.35 + 0.18 * np.sin(2 * np.pi * 50 * t) + 0.08 * np.sin(2 * np.pi * 100 * t)
+for at, p in ((0.7, 900), (2.9, 1200), (3.4, 1100), (6.1, 850), (8.3, 1300)):
+    d = drip(at, p)
+    sig += d * 0.6
+    sig += np.roll(d, int(0.18 * SR)) * 0.2
+write("level1_loop", sig, peak=0.45)
+
+# Level 2: deep groaning pipes, hissing steam bursts, metallic ticks
+groan_f = 38 + 6 * np.sin(2 * np.pi * 0.2 * t)
+groan = np.sin(2 * np.pi * np.cumsum(groan_f) / SR) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.1 * t))
+hiss_env = np.clip(np.sin(2 * np.pi * 0.3 * t), 0, 1) ** 4
+hiss = (rng.normal(0, 1, len(t)) - loopable_noise(3)) * hiss_env * 0.25
+ticks = np.zeros(len(t))
+for at in rng.random(14) * 9.8:
+    a = int(at * SR)
+    ticks[a:a + 200] += rng.normal(0, 1, 200) * np.exp(-np.arange(200) / 40)
+write("level2_loop", groan * 0.5 + hiss + ticks * 0.4 + loopable_noise(40) * 0.2, peak=0.5)
+
+# Poolrooms: soft lapping water and a long, gentle echoing hum
+lap = loopable_noise(200) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.4 * t))
+hum = 0.05 * np.sin(2 * np.pi * 220 * t) + 0.04 * np.sin(2 * np.pi * 330 * t)
+for at in (1.2, 4.7, 7.9):
+    lap += drip(at, 600) * 0.3
+write("poolrooms_loop", lap * 0.7 + hum * (0.7 + 0.3 * np.sin(2 * np.pi * 0.1 * t)), peak=0.35)
+
+# Level !: pulsing alarm drone and a racing low pulse
+alarm = np.sin(2 * np.pi * (440 + 220 * (np.floor(t * 2) % 2)) * t) * 0.12
+drone = np.tanh(2 * np.sin(2 * np.pi * 55 * t)) * 0.3
+pulse = np.sin(2 * np.pi * 60 * t) * (np.sin(2 * np.pi * 2.0 * t) > 0.6) * 0.4
+write("run_loop", alarm + drone + pulse + loopable_noise(30) * 0.1, peak=0.5)

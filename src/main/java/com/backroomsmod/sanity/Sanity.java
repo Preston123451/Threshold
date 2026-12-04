@@ -1,9 +1,11 @@
 package com.backroomsmod.sanity;
 
 import com.backroomsmod.BackroomsMod;
+import com.backroomsmod.entity.HollowEntity;
 import com.backroomsmod.entity.SeatEntity;
 import com.backroomsmod.entity.StalkerEntity;
 import com.backroomsmod.item.FlashlightItem;
+import com.backroomsmod.world.BackroomsLevel;
 import com.backroomsmod.world.ModWorldgen;
 import com.mojang.serialization.Codec;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -79,8 +81,11 @@ public final class Sanity {
         ServerWorld world = player.getServerWorld();
         boolean inBackrooms = ModWorldgen.isBackrooms(world);
         float delta;
+        BackroomsLevel level = BackroomsLevel.of(world);
         if (!inBackrooms) {
             delta = 1.0f;
+        } else if (level == BackroomsLevel.POOLROOMS) {
+            delta = 0.4f; // the only calm place down here
         } else {
             delta = -0.15f;
             int light = world.getLightLevel(LightType.BLOCK, BlockPos.ofFloored(player.getEyePos()));
@@ -90,6 +95,10 @@ public final class Sanity {
             if (!world.getEntitiesByClass(StalkerEntity.class, player.getBoundingBox().expand(16), e -> true).isEmpty()) {
                 delta -= 0.8f;
             }
+            if (!world.getEntitiesByClass(HollowEntity.class, player.getBoundingBox().expand(24), e -> true).isEmpty()) {
+                delta -= 1.2f;
+            }
+            if (level == BackroomsLevel.LEVEL2) delta -= 0.1f; // heat, noise, no room to breathe
             if (player.getVehicle() instanceof SeatEntity) delta += 0.5f;
             boolean company = world.getPlayers().stream().anyMatch(other -> other != player
                     && !other.isSpectator() && other.squaredDistanceTo(player) < 12 * 12);

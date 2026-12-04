@@ -32,6 +32,9 @@ public final class ModItems {
     public static final Item STALKER_SPAWN_EGG = register("stalker_spawn_egg",
             new SpawnEggItem(ModEntities.STALKER, 0x0d0d0d, 0xe8e2c8, new Item.Settings()));
 
+    public static final Item HOLLOW_SPAWN_EGG = register("hollow_spawn_egg",
+            new SpawnEggItem(ModEntities.HOLLOW, 0xd8d4cc, 0x8a1010, new Item.Settings()));
+
     public static final ItemGroup GROUP = Registry.register(Registries.ITEM_GROUP, BackroomsMod.id("main"),
             FabricItemGroup.builder()
                     .icon(() -> new ItemStack(ALMOND_WATER))
@@ -42,6 +45,7 @@ public final class ModItems {
                         entries.add(BATTERY);
                         entries.add(TORN_NOTE);
                         entries.add(STALKER_SPAWN_EGG);
+                        entries.add(HOLLOW_SPAWN_EGG);
                         entries.add(ModBlocks.SUPPLY_CRATE);
                         entries.add(ModBlocks.FILING_CABINET);
                         entries.add(ModBlocks.OFFICE_DESK);
@@ -53,6 +57,16 @@ public final class ModItems {
                         entries.add(ModBlocks.OFFICE_CARPET);
                         entries.add(ModBlocks.CEILING_TILE);
                         entries.add(ModBlocks.FLUORESCENT_LIGHT);
+                        entries.add(ModBlocks.EXIT_DOOR);
+                        entries.add(ModBlocks.CONCRETE_FLOOR);
+                        entries.add(ModBlocks.CONCRETE_WALL);
+                        entries.add(ModBlocks.PIPE_WALL);
+                        entries.add(ModBlocks.METAL_GRATE);
+                        entries.add(ModBlocks.WARNING_LAMP);
+                        entries.add(ModBlocks.STEAM_VENT);
+                        entries.add(ModBlocks.POOL_TILE);
+                        entries.add(ModBlocks.POOL_LIGHT);
+                        entries.add(ModBlocks.EMERGENCY_LIGHT);
                     })
                     .build());
 

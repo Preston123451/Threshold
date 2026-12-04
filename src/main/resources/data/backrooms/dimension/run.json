@@ -1,0 +1,7 @@
+{
+  "type": "backrooms:run",
+  "generator": {
+    "type": "backrooms:run",
+    "biome": "backrooms:run"
+  }
+}

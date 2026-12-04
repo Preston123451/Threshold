@@ -6,15 +6,15 @@ the **Ideas inbox** at the bottom is for anything not sorted yet.
 ---
 
 ## v0.1 — First playable (Level 0)
-- [ ] Project setup (Fabric, Gradle, dev client runs)
-- [ ] Level 0 dimension — endless yellow maze generator
-- [ ] Blocks: yellow wallpaper, moist carpet, ceiling tile, fluorescent light
-- [ ] Noclip entry: small chance when suffocating in a wall
-- [ ] Fog + darker sky, no natural mob spawns
-- [ ] Ambient fluorescent hum (loops, louder near lights)
-- [ ] Flickering lights (random lights turn off/on)
-- [ ] Almond Water item (drinkable)
-- [ ] One entity: the Stalker (follows you, stops when looked at)
+- [x] Project setup (Fabric, Gradle, dev client runs)
+- [x] Level 0 dimension — endless yellow maze generator
+- [x] Blocks: yellow wallpaper, moist carpet, ceiling tile, fluorescent light
+- [x] Noclip entry: small chance when suffocating in a wall
+- [x] Fog + darker sky, no natural mob spawns
+- [x] Ambient fluorescent hum (loops, louder near lights)
+- [x] Flickering lights (random lights turn off/on)
+- [x] Almond Water item (drinkable)
+- [x] One entity: the Stalker (follows you, stops when looked at)
 
 ## v0.2 — Survival
 - [ ] Sanity meter (HUD bar)

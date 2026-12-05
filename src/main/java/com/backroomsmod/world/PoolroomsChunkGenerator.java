@@ -89,7 +89,7 @@ public class PoolroomsChunkGenerator extends BackroomsChunkGenerator {
         Wall w = wall(x, z);
         if (w == Wall.SOLID) {
             if ((y == FLOOR_Y + 1 || y == FLOOR_Y + 2) && isExitDoor(x, z)) {
-                return ModBlocks.EXIT_DOOR.getDefaultState()
+                return exitDoor(x, z).getDefaultState()
                         .with(ExitDoorBlock.HALF, y == FLOOR_Y + 1 ? DoubleBlockHalf.LOWER : DoubleBlockHalf.UPPER);
             }
             return tile;

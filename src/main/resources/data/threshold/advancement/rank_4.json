@@ -1,0 +1,19 @@
+{
+  "display": {
+    "icon": {
+      "id": "threshold:golden_almond_water"
+    },
+    "title": "Site Lead",
+    "description": "Get promoted to Site Lead",
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "threshold:rank_3"
+}

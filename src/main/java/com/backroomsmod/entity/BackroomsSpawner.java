@@ -40,7 +40,9 @@ public final class BackroomsSpawner {
                 new Rule(ModEntities.HOUND, EnumSet.of(L1, L2, PARK), 0.10f, Where.ANYWHERE, 20, 36, true, 0),
                 new Rule(ModEntities.LURKER, EnumSet.of(L0, L1, L2, PARK, HOTEL), 0.05f, Where.BEHIND, 20, 30, true, 0),
                 new Rule(ModEntities.PARTY_GUEST, EnumSet.of(L0, HOTEL), 0.05f, Where.ANYWHERE, 16, 28, true, 0),
-                new Rule(ModEntities.WANDERER, EnumSet.of(POOL, HOTEL, L1), 0.06f, Where.ANYWHERE, 12, 24, false, 0));
+                new Rule(ModEntities.WANDERER, EnumSet.of(POOL, HOTEL, L1), 0.06f, Where.ANYWHERE, 12, 24, false, 0),
+                new Rule(ModEntities.PLAYER_MIMIC, EnumSet.of(L0, L1, PARK, HOTEL), 0.04f, Where.ANYWHERE, 20, 30, true, 0),
+                new Rule(ModEntities.WANDERER_MIMIC, EnumSet.of(POOL, HOTEL, L1), 0.03f, Where.ANYWHERE, 12, 24, true, 0));
     }
 
     private static List<Rule> RULES;

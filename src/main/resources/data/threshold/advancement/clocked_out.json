@@ -1,0 +1,19 @@
+{
+  "display": {
+    "icon": {
+      "id": "threshold:pay_chit"
+    },
+    "title": "Clocked Out",
+    "description": "Make it out of the Backrooms and get paid",
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "threshold:noclip"
+}

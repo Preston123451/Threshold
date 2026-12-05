@@ -1,0 +1,24 @@
+{
+  "display": {
+    "icon": {
+      "id": "threshold:player_mimic_spawn_egg"
+    },
+    "title": "That's Not Me",
+    "description": "Defeat a Player Mimic",
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "kill": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "threshold:player_mimic"
+        }
+      }
+    }
+  },
+  "parent": "threshold:bitten"
+}

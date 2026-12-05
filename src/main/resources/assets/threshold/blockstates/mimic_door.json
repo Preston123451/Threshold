@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "half=lower": {
+      "model": "threshold:block/exit_door_bottom"
+    },
+    "half=upper": {
+      "model": "threshold:block/mimic_door_top"
+    }
+  }
+}

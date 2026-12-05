@@ -187,6 +187,7 @@ public final class Contracts {
                 }
             }
         }
+        Advancements.grant(player, "job_done");
         player.sendMessage(Text.translatable("company.threshold.contract_done", c.describe(), c.reward).formatted(Formatting.GREEN), false);
         return new int[]{c.reward, 2 + c.reward / 2};
     }

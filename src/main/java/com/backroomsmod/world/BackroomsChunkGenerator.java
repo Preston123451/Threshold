@@ -88,6 +88,17 @@ public abstract class BackroomsChunkGenerator extends ChunkGenerator {
         decorate(world, chunk.getPos().getStartX(), chunk.getPos().getStartZ(), world.getRandom());
     }
 
+    /** Exit door block for a position; roughly 1 in 10 is a Door Mimic. */
+    protected static net.minecraft.block.Block exitDoor(int x, int z) {
+        return LayoutHash.rand(0x4D494D4943L, x, z, 1) < 0.1
+                ? com.backroomsmod.block.ModBlocks.MIMIC_DOOR : com.backroomsmod.block.ModBlocks.EXIT_DOOR;
+    }
+
+    /** Supply crate block; roughly 1 in 8 is a Crate Mimic (which ignores the loot table). */
+    protected static net.minecraft.block.Block supplyCrate(Random random) {
+        return random.nextFloat() < 0.12f ? com.backroomsmod.block.ModBlocks.MIMIC_CRATE : com.backroomsmod.block.ModBlocks.SUPPLY_CRATE;
+    }
+
     protected static void placeContainer(StructureWorldAccess world, BlockPos pos, Block block, Direction facing,
                                          RegistryKey<LootTable> loot, Random random) {
         world.setBlockState(pos, block.getDefaultState().with(StorageBlock.FACING, facing), 2);

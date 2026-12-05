@@ -126,7 +126,7 @@ public class Level1ChunkGenerator extends BackroomsChunkGenerator {
         }
         if (isWall(x, z)) {
             if ((y == 2 || y == 3) && isExitDoor(x, z)) {
-                return ModBlocks.EXIT_DOOR.getDefaultState()
+                return exitDoor(x, z).getDefaultState()
                         .with(ExitDoorBlock.HALF, y == 2 ? DoubleBlockHalf.LOWER : DoubleBlockHalf.UPPER);
             }
             return ModBlocks.CONCRETE_WALL.getDefaultState();
@@ -146,7 +146,7 @@ public class Level1ChunkGenerator extends BackroomsChunkGenerator {
                         || base.getZ() < startZ || base.getZ() >= startZ + 16) continue;
                 int height = 1 + random.nextInt(3);
                 for (int i = 0; i < height; i++) {
-                    placeContainer(world, base.up(i), ModBlocks.SUPPLY_CRATE, Direction.Type.HORIZONTAL.random(random),
+                    placeContainer(world, base.up(i), i == 0 ? supplyCrate(random) : ModBlocks.SUPPLY_CRATE, Direction.Type.HORIZONTAL.random(random),
                             i == 0 && random.nextFloat() < 0.5f ? LOOT : null, random);
                 }
             }

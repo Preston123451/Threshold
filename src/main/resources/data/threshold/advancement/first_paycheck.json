@@ -1,0 +1,26 @@
+{
+  "display": {
+    "icon": {
+      "id": "threshold:pay_chit"
+    },
+    "title": "First Paycheck",
+    "description": "Earn a TRC pay chit",
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "chit": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "threshold:pay_chit"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "threshold:clocked_out"
+}

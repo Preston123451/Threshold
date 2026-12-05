@@ -221,5 +221,12 @@
   "company.threshold.beacon_started": "[TRC] Extraction signal received. Hold out for 30 seconds.",
   "company.threshold.beacon_countdown": "EXTRACTION IN %ss",
   "company.threshold.charge_fail": "The charge fizzles. There's nowhere deeper to go from here.",
-  "message.threshold.nightmare_worse": "It's back. It's stronger. And it brought friends."
+  "message.threshold.nightmare_worse": "It's back. It's stronger. And it brought friends.",
+  "block.threshold.mimic_crate": "Supply Crate?",
+  "block.threshold.mimic_door": "Exit Door?",
+  "entity.threshold.player_mimic": "Player Mimic",
+  "entity.threshold.wanderer_mimic": "Wanderer?",
+  "item.threshold.player_mimic_spawn_egg": "Player Mimic Spawn Egg",
+  "item.threshold.wanderer_mimic_spawn_egg": "Wanderer Mimic Spawn Egg",
+  "message.threshold.mimic_door": "That wasn't a door. You're back where you started... almost."
 }

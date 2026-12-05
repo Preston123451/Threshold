@@ -1,0 +1,19 @@
+{
+  "display": {
+    "icon": {
+      "id": "threshold:flashlight"
+    },
+    "title": "Field Tech",
+    "description": "Get promoted to Field Tech",
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "threshold:job_done"
+}

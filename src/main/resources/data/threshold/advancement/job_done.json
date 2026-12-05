@@ -1,0 +1,19 @@
+{
+  "display": {
+    "icon": {
+      "id": "threshold:mission_briefing"
+    },
+    "title": "Job Well Done",
+    "description": "Complete a TRC contract",
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "threshold:clocked_out"
+}

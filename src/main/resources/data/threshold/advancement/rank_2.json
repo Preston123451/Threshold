@@ -1,0 +1,19 @@
+{
+  "display": {
+    "icon": {
+      "id": "threshold:noclip_charge"
+    },
+    "title": "Recovery Specialist",
+    "description": "Get promoted to Recovery Specialist",
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "threshold:rank_1"
+}

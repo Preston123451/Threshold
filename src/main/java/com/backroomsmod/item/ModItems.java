@@ -60,6 +60,8 @@ public final class ModItems {
     public static final Item PARTY_GUEST_SPAWN_EGG = egg("party_guest", ModEntities.PARTY_GUEST, 0xf2d22c, 0x1a1a1a);
     public static final Item WANDERER_SPAWN_EGG = egg("wanderer", ModEntities.WANDERER, 0x5a4632, 0xc8b48c);
     public static final Item NIGHTMARE_SPAWN_EGG = egg("nightmare", ModEntities.NIGHTMARE, 0x120a1a, 0x9a3cff);
+    public static final Item PLAYER_MIMIC_SPAWN_EGG = egg("player_mimic", ModEntities.PLAYER_MIMIC, 0x3a6ea5, 0x8a8a8a);
+    public static final Item WANDERER_MIMIC_SPAWN_EGG = egg("wanderer_mimic", ModEntities.WANDERER_MIMIC, 0x5a4632, 0x8a1010);
 
     private static Item egg(String name, net.minecraft.entity.EntityType<? extends net.minecraft.entity.mob.MobEntity> type,
                             int primary, int secondary) {
@@ -93,6 +95,10 @@ public final class ModItems {
                         entries.add(PARTY_GUEST_SPAWN_EGG);
                         entries.add(WANDERER_SPAWN_EGG);
                         entries.add(NIGHTMARE_SPAWN_EGG);
+                        entries.add(PLAYER_MIMIC_SPAWN_EGG);
+                        entries.add(WANDERER_MIMIC_SPAWN_EGG);
+                        entries.add(ModBlocks.MIMIC_CRATE);
+                        entries.add(ModBlocks.MIMIC_DOOR);
                         entries.add(ModBlocks.SUPPLY_CRATE);
                         entries.add(ModBlocks.FILING_CABINET);
                         entries.add(ModBlocks.OFFICE_DESK);

@@ -96,7 +96,7 @@ public class HotelChunkGenerator extends BackroomsChunkGenerator {
             int door = door(x, z);
             if (door > 0 && (y == 2 || y == 3)) {
                 DoubleBlockHalf half = y == 2 ? DoubleBlockHalf.LOWER : DoubleBlockHalf.UPPER;
-                if (door == 2) return ModBlocks.EXIT_DOOR.getDefaultState().with(ExitDoorBlock.HALF, half);
+                if (door == 2) return exitDoor(x, z).getDefaultState().with(ExitDoorBlock.HALF, half);
                 return Blocks.DARK_OAK_DOOR.getDefaultState().with(DoorBlock.FACING, Direction.NORTH)
                         .with(DoorBlock.HALF, half).with(DoorBlock.HINGE, DoorHinge.LEFT);
             }
@@ -124,7 +124,7 @@ public class HotelChunkGenerator extends BackroomsChunkGenerator {
                 if (inChunk(side, startX, startZ)) {
                     float v = random.nextFloat();
                     if (v < 0.25f) {
-                        placeContainer(world, side, ModBlocks.SUPPLY_CRATE, Direction.NORTH, ROOM_LOOT, random);
+                        placeContainer(world, side, supplyCrate(random), Direction.NORTH, ROOM_LOOT, random);
                     } else if (v < 0.6f) {
                         world.setBlockState(side, ModBlocks.OFFICE_DESK.getDefaultState().with(FurnitureBlock.FACING, Direction.NORTH), 2);
                         world.setBlockState(side.up(), Blocks.LANTERN.getDefaultState(), 2);

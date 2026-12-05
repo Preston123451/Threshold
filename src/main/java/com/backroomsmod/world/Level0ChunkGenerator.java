@@ -52,7 +52,7 @@ public class Level0ChunkGenerator extends BackroomsChunkGenerator {
         }
         if (Level0Layout.isWall(x, z)) {
             if ((y == 2 || y == 3) && Level0Layout.isExitDoor(x, z)) {
-                return ModBlocks.EXIT_DOOR.getDefaultState()
+                return exitDoor(x, z).getDefaultState()
                         .with(ExitDoorBlock.HALF, y == 2 ? DoubleBlockHalf.LOWER : DoubleBlockHalf.UPPER);
             }
             // Water damage creeps up from the floor.
@@ -79,7 +79,7 @@ public class Level0ChunkGenerator extends BackroomsChunkGenerator {
                     case NONE -> {
                         if (Level0Layout.isSupply(ox + 2, oz + 2)) {
                             placeContainer(world, new BlockPos(ox + 2, Level0Layout.FLOOR_Y + 1, oz + 2),
-                                    ModBlocks.SUPPLY_CRATE, Direction.Type.HORIZONTAL.random(random), SUPPLY_LOOT, random);
+                                    supplyCrate(random), Direction.Type.HORIZONTAL.random(random), SUPPLY_LOOT, random);
                         }
                     }
                 }

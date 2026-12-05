@@ -90,7 +90,7 @@ public class Level2ChunkGenerator extends BackroomsChunkGenerator {
         }
         if (isWall(x, z)) {
             if ((y == 2 || y == 3) && isExitDoor(x, z)) {
-                return ModBlocks.EXIT_DOOR.getDefaultState()
+                return exitDoor(x, z).getDefaultState()
                         .with(ExitDoorBlock.HALF, y == 2 ? DoubleBlockHalf.LOWER : DoubleBlockHalf.UPPER);
             }
             return ModBlocks.PIPE_WALL.getDefaultState();

@@ -29,6 +29,12 @@ public enum BackroomsLevel {
         return null;
     }
 
+    /** The level above this one (Level 0 for the top). */
+    public BackroomsLevel previous() {
+        for (int i = 1; i < ORDER.length; i++) if (ORDER[i] == this) return ORDER[i - 1];
+        return LEVEL0;
+    }
+
     /** Level number shown on the title card ("!" for the finale). */
     public String number() {
         if (this == RUN) return "!";

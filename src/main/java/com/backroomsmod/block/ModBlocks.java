@@ -72,6 +72,14 @@ public final class ModBlocks {
             new SupplyTerminalBlock(AbstractBlock.Settings.create().mapColor(MapColor.IRON_GRAY)
                     .strength(3.0f).sounds(BlockSoundGroup.METAL).luminance(s -> 5)));
 
+    // --- Mimics ---
+    public static final Block MIMIC_CRATE = register("mimic_crate",
+            new MimicBlocks.MimicCrate(AbstractBlock.Settings.create().mapColor(MapColor.OAK_TAN)
+                    .strength(2.5f).sounds(BlockSoundGroup.WOOD).dropsNothing()));
+    public static final Block MIMIC_DOOR = register("mimic_door",
+            new MimicBlocks.MimicDoor(structure(MapColor.IRON_GRAY, BlockSoundGroup.METAL)
+                    .luminance(s -> s.get(ExitDoorBlock.HALF) == net.minecraft.block.enums.DoubleBlockHalf.UPPER ? 6 : 0)));
+
     // --- Between levels ---
     public static final Block EXIT_DOOR = register("exit_door",
             new ExitDoorBlock(structure(MapColor.IRON_GRAY, BlockSoundGroup.METAL)

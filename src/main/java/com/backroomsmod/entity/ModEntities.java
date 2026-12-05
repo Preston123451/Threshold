@@ -27,6 +27,11 @@ public final class ModEntities {
     public static final EntityType<NightmareEntity> NIGHTMARE = register("nightmare",
             EntityType.Builder.create(NightmareEntity::new, SpawnGroup.MONSTER).dimensions(0.7f, 2.4f).eyeHeight(2.2f));
 
+    public static final EntityType<PlayerMimicEntity> PLAYER_MIMIC = register("player_mimic",
+            EntityType.Builder.create(PlayerMimicEntity::new, SpawnGroup.MONSTER).dimensions(0.6f, 1.8f).eyeHeight(1.62f));
+    public static final EntityType<WandererMimicEntity> WANDERER_MIMIC = register("wanderer_mimic",
+            EntityType.Builder.create(WandererMimicEntity::new, SpawnGroup.MONSTER).dimensions(0.6f, 1.95f).eyeHeight(1.62f));
+
     public static final EntityType<SeatEntity> SEAT = register("seat",
             EntityType.Builder.<SeatEntity>create(SeatEntity::new, SpawnGroup.MISC)
                     .dimensions(0.01f, 0.01f).disableSaving().disableSummon());
@@ -44,5 +49,7 @@ public final class ModEntities {
         FabricDefaultAttributeRegistry.register(PARTY_GUEST, PartyGuestEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(WANDERER, VillagerEntity.createVillagerAttributes());
         FabricDefaultAttributeRegistry.register(NIGHTMARE, NightmareEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(PLAYER_MIMIC, PlayerMimicEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(WANDERER_MIMIC, WandererMimicEntity.createAttributes());
     }
 }

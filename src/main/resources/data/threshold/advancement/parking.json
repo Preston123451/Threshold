@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "id": "threshold:sodium_lamp"
+    },
+    "title": "Lost Your Car?",
+    "description": "Reach Level 3: Parking Deep",
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "enter": {
+      "trigger": "minecraft:changed_dimension",
+      "conditions": {
+        "to": "threshold:parking"
+      }
+    }
+  },
+  "parent": "threshold:level2"
+}

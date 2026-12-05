@@ -70,7 +70,7 @@ public final class Hallucinations {
         // The lower your sanity, the more often things happen (~50s at 60, ~10-20s near 0).
         cooldown = (int) (200 + sanity * 12) + random.nextInt(200);
 
-        int options = sanity < 25f ? 6 : sanity < 40f ? 5 : 3;
+        int options = sanity < 25f ? 7 : sanity < 40f ? 6 : 4;
         switch (random.nextInt(options)) {
             case 0 -> { // someone walking right behind you
                 footstepOrigin = behind(player, 3.0);
@@ -79,8 +79,9 @@ public final class Hallucinations {
             }
             case 1 -> play(client, ModSounds.WHISPER, behind(player, 1.5), 0.8f, 0.9f + random.nextFloat() * 0.2f);
             case 2 -> play(client, ModSounds.LEVEL0_MOOD, behind(player, 12.0), 1.0f, 0.8f);
-            case 3 -> play(client, ModSounds.LIGHT_FLICKER, player.getEyePos().add(0, 2, 0), 0.8f, 1.0f);
-            case 4 -> {
+            case 3 -> echo(client, player, random); // your own sounds, from the wrong direction
+            case 4 -> play(client, ModSounds.LIGHT_FLICKER, player.getEyePos().add(0, 2, 0), 0.8f, 1.0f);
+            case 5 -> {
                 play(client, ModSounds.STALKER_ATTACK, behind(player, 20.0), 0.35f, 0.7f);
                 client.inGameHud.setOverlayMessage(
                         Text.translatable("hallucination.backrooms." + random.nextInt(MESSAGE_COUNT))
@@ -88,6 +89,34 @@ public final class Hallucinations {
             }
             default -> spawnFake(player, world, random);
         }
+    }
+
+    // --- voice mimic: replays sounds you recently made, from behind you ------------------------
+    private static final java.util.ArrayDeque<net.minecraft.util.Identifier> HEARD = new java.util.ArrayDeque<>();
+    private static boolean echoing;
+
+    /** Called for every sound the client plays; remembers the player's own nearby sounds. */
+    public static void heard(net.minecraft.client.sound.SoundInstance sound) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (echoing || client.player == null) return;
+        var cat = sound.getCategory();
+        if (cat != SoundCategory.PLAYERS && cat != SoundCategory.BLOCKS && cat != SoundCategory.NEUTRAL) return;
+        if (client.player.squaredDistanceTo(sound.getX(), sound.getY(), sound.getZ()) > 25) return;
+        HEARD.addLast(sound.getId());
+        while (HEARD.size() > 12) HEARD.removeFirst();
+    }
+
+    private static void echo(MinecraftClient client, ClientPlayerEntity player, Random random) {
+        if (HEARD.isEmpty()) {
+            play(client, ModSounds.WHISPER, behind(player, 2.0), 0.7f, 0.85f);
+            return;
+        }
+        var id = HEARD.stream().skip(random.nextInt(HEARD.size())).findFirst().orElse(HEARD.getLast());
+        Vec3d pos = behind(player, 6 + random.nextInt(5));
+        echoing = true;
+        client.getSoundManager().play(new PositionedSoundInstance(id, SoundCategory.AMBIENT, 0.9f, 0.85f + random.nextFloat() * 0.1f,
+                Random.create(), false, 0, net.minecraft.client.sound.SoundInstance.AttenuationType.LINEAR, pos.x, pos.y, pos.z, false));
+        echoing = false;
     }
 
     private static void play(MinecraftClient client, SoundEvent sound, Vec3d pos, float volume, float pitch) {

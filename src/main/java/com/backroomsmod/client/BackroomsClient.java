@@ -63,6 +63,8 @@ public class BackroomsClient implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntities.HOUND, HoundRenderer::new);
         EntityRendererRegistry.register(ModEntities.WANDERER, WandererRenderer::new);
         EntityRendererRegistry.register(ModEntities.SEAT, EmptyEntityRenderer::new);
+        EntityRendererRegistry.register(ModEntities.PLAYER_MIMIC, PlayerMimicRenderer::new);
+        EntityRendererRegistry.register(ModEntities.WANDERER_MIMIC, WandererMimicRenderer::new);
 
         for (var item : new net.minecraft.item.Item[]{ModItems.FLASHLIGHT, ModItems.PRO_FLASHLIGHT}) {
             ModelPredicateProviderRegistry.register(item, BackroomsMod.id("on"),
@@ -84,6 +86,8 @@ public class BackroomsClient implements ClientModInitializer {
                 (payload, context) -> JumpscareOverlay.trigger(payload.kind()));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> SanityHud.sanity = 100f);
 
+        net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STARTED.register(client ->
+                client.getSoundManager().registerListener((sound, soundSet, range) -> Hallucinations.heard(sound)));
         HudRenderCallback.EVENT.register(Bodycam::render);
         HudRenderCallback.EVENT.register(SanityHud::render);
         HudRenderCallback.EVENT.register(JumpscareOverlay::render);
@@ -124,6 +128,44 @@ public class BackroomsClient implements ClientModInitializer {
 
         @Override
         public Identifier getTexture(HoundEntity entity) {
+            return TEXTURE;
+        }
+    }
+
+    /** Wears a copied player's skin. Gets taller and thinner once it stops pretending. */
+    static class PlayerMimicRenderer extends MobEntityRenderer<com.backroomsmod.entity.PlayerMimicEntity,
+            net.minecraft.client.render.entity.model.PlayerEntityModel<com.backroomsmod.entity.PlayerMimicEntity>> {
+        PlayerMimicRenderer(EntityRendererFactory.Context ctx) {
+            super(ctx, new net.minecraft.client.render.entity.model.PlayerEntityModel<>(ctx.getPart(EntityModelLayers.PLAYER), false), 0.5f);
+        }
+
+        @Override
+        protected void scale(com.backroomsmod.entity.PlayerMimicEntity entity, MatrixStack matrices, float tickDelta) {
+            if (entity.isRevealed()) matrices.scale(0.85f, 1.25f, 0.85f);
+        }
+
+        @Override
+        public Identifier getTexture(com.backroomsmod.entity.PlayerMimicEntity entity) {
+            var copied = entity.getCopied();
+            if (copied.isEmpty()) return net.minecraft.client.util.DefaultSkinHelper.getTexture();
+            var handler = net.minecraft.client.MinecraftClient.getInstance().getNetworkHandler();
+            var entry = handler == null ? null : handler.getPlayerListEntry(copied.get());
+            return entry != null ? entry.getSkinTextures().texture()
+                    : net.minecraft.client.util.DefaultSkinHelper.getSkinTextures(copied.get()).texture();
+        }
+    }
+
+    /** Looks like the Wanderer — but look at its eyes. */
+    static class WandererMimicRenderer extends MobEntityRenderer<com.backroomsmod.entity.WandererMimicEntity,
+            VillagerResemblingModel<com.backroomsmod.entity.WandererMimicEntity>> {
+        private static final Identifier TEXTURE = BackroomsMod.id("textures/entity/wanderer_mimic.png");
+
+        WandererMimicRenderer(EntityRendererFactory.Context ctx) {
+            super(ctx, new VillagerResemblingModel<>(ctx.getPart(EntityModelLayers.WANDERING_TRADER)), 0.5f);
+        }
+
+        @Override
+        public Identifier getTexture(com.backroomsmod.entity.WandererMimicEntity entity) {
             return TEXTURE;
         }
     }

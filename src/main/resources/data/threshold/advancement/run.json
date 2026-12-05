@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "id": "threshold:emergency_light"
+    },
+    "title": "RUN",
+    "description": "Reach Level !",
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "enter": {
+      "trigger": "minecraft:changed_dimension",
+      "conditions": {
+        "to": "threshold:run"
+      }
+    }
+  },
+  "parent": "threshold:poolrooms"
+}

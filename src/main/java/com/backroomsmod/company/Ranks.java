@@ -62,6 +62,7 @@ public final class Ranks {
             player.sendMessage(Text.translatable("company.threshold.promoted",
                     Text.translatable(titleKey(newRank)).formatted(Formatting.YELLOW)).formatted(Formatting.GOLD), false);
             player.sendMessage(Text.translatable("company.threshold.unlocks." + newRank).formatted(Formatting.GRAY), false);
+            for (int r = 1; r <= newRank; r++) Advancements.grant(player, "rank_" + r);
             player.getServerWorld().playSound(null, player.getBlockPos(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE,
                     SoundCategory.PLAYERS, 0.8f, 1.0f);
         }

@@ -88,7 +88,7 @@ public class ParkingChunkGenerator extends BackroomsChunkGenerator {
         }
         if (isPillar(x, z)) {
             if ((y == 2 || y == 3) && isExitDoor(x, z)) {
-                return ModBlocks.EXIT_DOOR.getDefaultState()
+                return exitDoor(x, z).getDefaultState()
                         .with(ExitDoorBlock.HALF, y == 2 ? DoubleBlockHalf.LOWER : DoubleBlockHalf.UPPER);
             }
             return ModBlocks.CONCRETE_WALL.getDefaultState();

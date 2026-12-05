@@ -155,6 +155,7 @@ public final class Company {
                 : Text.translatable("company.threshold.rank", Text.translatable(Ranks.titleKey(Ranks.rankFor(xp))), toNext))
                 .formatted(Formatting.GRAY), false);
         Contracts.sync(player);
+        Advancements.grant(player, "clocked_out");
         if (!player.getAttachedOrCreate(HAUNTED)) {
             player.setAttached(HAUNTED, true);
             player.sendMessage(Text.translatable("company.backrooms.haunted").formatted(Formatting.DARK_PURPLE, Formatting.ITALIC), false);

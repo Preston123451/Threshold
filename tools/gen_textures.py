@@ -703,3 +703,56 @@ liquid = (gaw[..., 0] > 200) & (gaw[..., 1] > 180) & (gaw[..., 3] > 0)
 gaw[liquid, :3] = (250, 205, 70)
 gaw[(gaw[..., 0] > 190) & (gaw[..., 1] < 180) & (gaw[..., 3] > 0) & ~liquid, :3] *= 1.0
 save(gaw, "textures/item/golden_almond_water.png")
+
+
+# ================================ v0.6: mimics ================================
+# Crate Mimic: the supply crate, but the stencil is a little wrong and a seam of teeth shows
+cm = np.array(Image.open(os.path.join(ROOT, "textures/block/supply_crate_side.png")).convert("RGB"), float)
+cm[6:10, 6:10] = (58, 74, 52)
+cm[7, 7] = (150, 112, 68)              # stencil hole shifted: one pixel instead of a 2x2 square
+cm[2, 3:13:2] = (226, 220, 200)        # tiny teeth along the lid seam
+save(cm, "textures/block/mimic_crate_side.png")
+# Door Mimic: the exit door, but the EXIT sign glows orange
+dm = np.array(Image.open(os.path.join(ROOT, "textures/block/exit_door_top.png")).convert("RGB"), float)
+green = (dm[..., 1] > 200) & (dm[..., 0] < 120)
+dm[green] = (255, 150, 60)
+save(dm, "textures/block/mimic_door_top.png")
+# Wanderer Mimic: same cloak, but the eyes are pale and too wide
+wm = np.array(Image.open(os.path.join(ROOT, "textures/entity/wanderer.png")).convert("RGBA"), float)
+wm[10:13, 9:11, :3] = (235, 235, 225)
+wm[10:13, 13:15, :3] = (235, 235, 225)
+wm[11, 10, :3] = wm[11, 13, :3] = (10, 10, 10)
+wm[15, 9:15, :3] = (70, 20, 20)
+save(wm, "textures/entity/wanderer_mimic.png")
+
+
+def crate_face(d):
+    d.rectangle((20, 40, 236, 230), fill=(120, 86, 48))
+    d.rectangle((20, 40, 236, 80), fill=(80, 56, 30))
+    d.polygon([(20, 120), (236, 120), (236, 170), (20, 170)], fill=(30, 5, 5))
+    for x in range(24, 236, 16):
+        d.polygon([(x, 120), (x + 14, 120), (x + 7, 150)], fill=(240, 235, 215))
+        d.polygon([(x, 170), (x + 14, 170), (x + 7, 142)], fill=(240, 235, 215))
+    d.ellipse((60, 90, 90, 112), fill=(255, 200, 40)); d.ellipse((166, 90, 196, 112), fill=(255, 200, 40))
+
+
+def door_face(d):
+    d.rectangle((50, 10, 206, 256), fill=(80, 84, 88))
+    d.rectangle((80, 30, 176, 70), fill=(40, 20, 10))
+    d.text((92, 38), "EXIT", fill=(255, 150, 60))
+    d.ellipse((60, 120, 196, 240), fill=(20, 0, 0))
+    for x in range(66, 190, 14):
+        d.polygon([(x, 130), (x + 12, 130), (x + 6, 160)], fill=(230, 225, 205))
+
+
+def mimic_face(d):
+    d.ellipse((50, 20, 206, 240), fill=(190, 160, 130))
+    d.ellipse((75, 85, 120, 120), fill=(250, 250, 240)); d.ellipse((136, 85, 181, 120), fill=(250, 250, 240))
+    d.ellipse((92, 96, 104, 110), fill=(0, 0, 0)); d.ellipse((152, 96, 164, 110), fill=(0, 0, 0))
+    d.arc((70, 120, 186, 230), 10, 170, fill=(60, 0, 0), width=10)
+    d.line((70, 170, 186, 170), fill=(60, 0, 0), width=6)
+
+
+jumpscare("crate", (10, 6, 2, 255), crate_face)
+jumpscare("door", (5, 5, 6, 255), door_face)
+jumpscare("mimic", (8, 4, 4, 255), mimic_face)

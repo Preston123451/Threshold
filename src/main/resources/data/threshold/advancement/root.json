@@ -1,0 +1,26 @@
+{
+  "display": {
+    "icon": {
+      "id": "threshold:deployment_pager"
+    },
+    "title": "THRESHOLD",
+    "description": "Get hired by Threshold Recovery Corp.",
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "background": "threshold:textures/block/yellow_wallpaper.png"
+  },
+  "criteria": {
+    "kit": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "threshold:deployment_pager"
+          }
+        ]
+      }
+    }
+  }
+}

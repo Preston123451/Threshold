@@ -54,6 +54,9 @@ public final class ModItems {
     public static final Item GOLDEN_ALMOND_WATER = register("golden_almond_water", new AlmondWaterItem(new Item.Settings()
             .maxCount(8).food(new FoodComponent.Builder().nutrition(4).saturationModifier(0.8f).alwaysEdible().build()), 100f, 1));
 
+    public static final Item VHS_TAPE = register("vhs_tape", new VhsTapeItem(new Item.Settings().maxCount(1)));
+    public static final Item TRC_LOCATOR = register("trc_locator", new Item(new Item.Settings().maxCount(1)));
+
     public static final Item SMILER_SPAWN_EGG = egg("smiler", ModEntities.SMILER, 0x050505, 0xf4f0d8);
     public static final Item HOUND_SPAWN_EGG = egg("hound", ModEntities.HOUND, 0x2a2622, 0x8a1010);
     public static final Item LURKER_SPAWN_EGG = egg("lurker", ModEntities.LURKER, 0x6a6a6e, 0x2a2a2e);
@@ -61,6 +64,9 @@ public final class ModItems {
     public static final Item WANDERER_SPAWN_EGG = egg("wanderer", ModEntities.WANDERER, 0x5a4632, 0xc8b48c);
     public static final Item NIGHTMARE_SPAWN_EGG = egg("nightmare", ModEntities.NIGHTMARE, 0x120a1a, 0x9a3cff);
     public static final Item PLAYER_MIMIC_SPAWN_EGG = egg("player_mimic", ModEntities.PLAYER_MIMIC, 0x3a6ea5, 0x8a8a8a);
+    public static final Item CEILING_WATCHER_SPAWN_EGG = egg("ceiling_watcher", ModEntities.CEILING_WATCHER, 0x2a2a2a, 0xc8c0a8);
+    public static final Item CAMERA_MAN_SPAWN_EGG = egg("camera_man", ModEntities.CAMERA_MAN, 0x6a6a70, 0xd02020);
+    public static final Item FACELING_SPAWN_EGG = egg("faceling", ModEntities.FACELING, 0xd8d0c8, 0xd8d0c8);
     public static final Item WANDERER_MIMIC_SPAWN_EGG = egg("wanderer_mimic", ModEntities.WANDERER_MIMIC, 0x5a4632, 0x8a1010);
 
     private static Item egg(String name, net.minecraft.entity.EntityType<? extends net.minecraft.entity.mob.MobEntity> type,
@@ -97,6 +103,11 @@ public final class ModItems {
                         entries.add(NIGHTMARE_SPAWN_EGG);
                         entries.add(PLAYER_MIMIC_SPAWN_EGG);
                         entries.add(WANDERER_MIMIC_SPAWN_EGG);
+                        entries.add(CEILING_WATCHER_SPAWN_EGG);
+                        entries.add(CAMERA_MAN_SPAWN_EGG);
+                        entries.add(FACELING_SPAWN_EGG);
+                        entries.add(VHS_TAPE);
+                        entries.add(TRC_LOCATOR);
                         entries.add(ModBlocks.MIMIC_CRATE);
                         entries.add(ModBlocks.MIMIC_DOOR);
                         entries.add(ModBlocks.SUPPLY_CRATE);

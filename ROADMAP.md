@@ -69,36 +69,45 @@ the **Ideas inbox** at the bottom is for anything not sorted yet.
 - [x] Ranks: Trainee → Field Tech → Recovery Specialist → Senior Specialist → Site Lead; unlock Pro Flashlight, Noclip Charge, Extraction Beacon, Golden Almond Water
 - [x] Nightmares scale with escapes: likelier (15% → 35%), tougher, faster, grab twice instead of 3×, bring Smilers
 
+## v0.7 — THE THRESHOLD update (added by request)
+- [x] Levels go in order and are enclosed, with landmark rooms in every level
+- [x] Level 0: Atrium, Flooded Room, Cubicle Farm · Level 1: Storage Aisles, Container Yard · Level 2: Boiler Room
+- [x] Parking Deep: dividers, stairwells to nowhere, collapses · Hotel: grand Lobby · Level !: arches + red alcoves
+- [x] New levels: Closing Time (dead mall), Blue Hour (school at dusk)
+- [x] Finale: THE THRESHOLD — causeway over a sunset sea, colossal arches, floating cubes, beacon-lit Door. Escaping lifts the haunting.
+- [x] Blackouts (my addition): the power dies around you and something comes in the dark
+- [x] Level preview renderer in the test suite (floor plans + sections of every level)
+
 ## v0.5 — Polish
-- [ ] Custom textures for everything (no placeholders)
+- [x] Custom textures for everything (no placeholders)
 - [ ] Sound design pass (hum, distant footsteps, buzzing, echoes)
-- [ ] Config file (sanity rate, noclip chance, jumpscares on/off)
-- [ ] Advancements ("No-clip", "Wet Carpet", "Escape", per level)
+- [x] Config: client options (O) + game rules for sanity rate, noclip chance, nightmares, blackouts
+- [x] Advancements (every level, paychecks, promotions, mimics, the finale)
 - [ ] Multiplayer testing
-- [ ] Mod icon + description, release on Modrinth / CurseForge
+- [x] Mod icon + description, released on GitHub / Modrinth / CurseForge
 
 ---
 
 ## v0.6 — Mimics
-- [ ] Player Mimic — copies a player's skin + name, walks like them, turns hostile when close
-- [ ] Voice Mimic — replays sounds you made (doors, footsteps, eating) from the wrong direction
-- [ ] Wanderer Mimic — looks like the friendly trader, but its eyes don't blink / it doesn't cast light
-- [ ] Item Mimic — fake Almond Water bottle / supply crate that bites when you open it
-- [ ] Exit Mimic — a fake "exit door" that leads deeper instead of out
-- [ ] Mimic tells: subtle giveaways (stiff walk, no footstep sound, wrong name color) so careful players can spot them
+- [x] Player Mimic — copies a player's skin + name, walks like them, turns hostile when close
+- [x] Voice Mimic — replays sounds you made (doors, footsteps, eating) from the wrong direction
+- [x] Wanderer Mimic — looks like the friendly trader, but its eyes don't blink / it doesn't cast light
+- [x] Item Mimic (Crate Mimic)
+- [x] Exit Mimic (Door Mimic, throws you back a level)
+- [x] Mimic tells: subtle giveaways (stiff walk, no footstep sound, wrong name color) so careful players can spot them
 
 ## v0.7 — New entities
 - [ ] Flicker — only exists while lights are off; lights flicker harder as it gets close
 - [ ] Carpet Crawler — hides flat under moist carpet, bumps along under the floor
-- [ ] Faceling-style drifter — faceless humanoid, ignores you unless you shine a light on it
-- [ ] Camera Man — follows you at a distance, only visible through the camcorder
-- [ ] Ceiling Watcher — hangs in missing ceiling tiles, drops on players who stand still
-- [ ] Static Hound — pack chaser, comes with a burst of TV static audio
+- [x] Faceling — faceless drifter
+- [x] Camera Man — follows you at a distance, only visible through the camcorder
+- [x] Ceiling Watcher — hangs in missing ceiling tiles, drops on players who stand still
+- [x] Static Hound (Hounds hunt in packs)
 
 ## v0.8 — Custom levels (original)
-- [ ] Level "Blue Hour" — endless empty school hallways at dusk, lockers, distant bell
+- [x] Level "Blue Hour" — endless empty school hallways at dusk, lockers, distant bell
 - [x] Level "Parking Deep" — infinite parking garage, car alarms, sodium lights (one floor for now)
-- [ ] Level "Closing Time" — dead mall, dark storefronts, escalators going nowhere, muzak
+- [x] Level "Closing Time" — dead mall, dark storefronts, escalators going nowhere, muzak
 - [x] Level "Hotel Vacancy" — carpeted hotel corridors, dark rooms, some doors lead to other levels
 - [ ] Level "Static Office" — cubicle farm, CRT monitors showing your own back
 - [ ] Level "Drained" — empty pool complex, dry tiles, a single pool that's way too deep
@@ -108,18 +117,27 @@ Original designs inspired by the general look of popular Backrooms videos — no
 - [x] Found-footage overlay (scanlines, timestamp, REC dot, tracking glitches) — built into the bodycam
 - [ ] Research facility level — sterile corridors, glass observation rooms, abandoned lab equipment, warning signs
 - [ ] Office complex level — grey cubicles, humming vending machines, stair wells that loop
-- [ ] Classic pool rooms — white tile, warm light from nowhere, water that echoes
-- [ ] Red-light chase corridor — something is always behind you, ends in a door that may or may not open
-- [ ] "Tape" collectibles — find tapes that play short eerie audio logs and unlock map hints
-- [ ] Footage-style cutscene when you first noclip (camera drop, static, then Level 0)
+- [x] Classic pool rooms (Poolrooms rebuilt: vaulted tunnels, pillar pools, Grand Natatorium)
+- [x] Red-light chase corridor (Level !, now with arches and alcoves)
+- [x] "Tape" collectibles (12 VHS tapes with lore, TRC bounty)
+- [x] Bodycam boot-up sequence on your first deployment
 
 ## Later / maybe
 - [ ] More levels (Level 3 electrical station, Level 4 office, Level 6 lights out, Level 11 city, Level 974 kitty)
 - [ ] Backrooms "M.E.G." base / safe zone with NPCs
-- [ ] Map / compass that kinda works (glitchy)
-- [ ] VHS camcorder filter mode (found-footage overlay)
+- [x] TRC Locator — glitchy exit finder (can't tell a Door Mimic from a door)
+- [x] VHS camcorder filter mode (the bodycam filter)
 - [ ] Craftable Backrooms blocks for building in the Overworld
-- [ ] Hardcore mode: noclip chance is much higher
+- [x] Hardcore mode (/gamerule thresholdHardcore)
+
+## Next up (ideas)
+- [ ] Carpet Crawler — hides flat under moist carpet
+- [ ] Flicker — only exists while lights are off
+- [ ] Level "Static Office" and "Drained" (empty pool complex)
+- [ ] Research facility level
+- [ ] Co-op: walkie-talkies, shared contracts, revive a downed teammate
+- [ ] Secret level reached only by noclipping in the Grand Natatorium's deep end
+- [ ] Multiplayer playtest
 
 ## Ideas inbox
 <!-- dump new ideas here, sort them later -->

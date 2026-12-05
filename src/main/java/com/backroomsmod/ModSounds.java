@@ -27,6 +27,7 @@ public final class ModSounds {
     public static final SoundEvent GIGGLE = register("entity.party_guest.giggle");
     public static final SoundEvent NIGHTMARE_ARRIVE = register("entity.nightmare.arrive");
     public static final SoundEvent PAGER = register("item.pager.beep");
+    public static final SoundEvent TAPE = register("item.vhs_tape.play");
 
     private static SoundEvent register(String name) {
         var id = BackroomsMod.id(name);

@@ -80,6 +80,7 @@ public final class Ranks {
             list.add(offer(5, new ItemStack(ModItems.DREAMCATCHER)));
             list.add(offer(8, new ItemStack(ModItems.PRO_FLASHLIGHT)));
             list.add(offer(6, new ItemStack(Items.IRON_SWORD)));
+            list.add(offer(5, new ItemStack(ModItems.TRC_LOCATOR)));
         }
         if (rank >= 2) {
             list.add(offer(6, new ItemStack(ModItems.NOCLIP_CHARGE)));

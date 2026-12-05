@@ -43,6 +43,8 @@ public final class Company {
     public static final AttachmentType<Boolean> HAUNTED = AttachmentRegistry.<Boolean>builder()
             .persistent(Codec.BOOL).copyOnDeath().initializer(() -> false).buildAndRegister(BackroomsMod.id("haunted"));
     /** Things recorded this deployment: "level:<id>" and "film:<entity>". */
+    public static final AttachmentType<Boolean> BOOTED = AttachmentRegistry.<Boolean>builder()
+            .persistent(Codec.BOOL).copyOnDeath().initializer(() -> false).buildAndRegister(BackroomsMod.id("bodycam_booted"));
     public static final AttachmentType<List<String>> LOG = AttachmentRegistry.<List<String>>builder()
             .persistent(Codec.STRING.listOf()).copyOnDeath().initializer(List::of).buildAndRegister(BackroomsMod.id("deployment_log"));
 
@@ -135,6 +137,8 @@ public final class Company {
                 levels++;
                 String id = entry.substring(6);
                 pay += id.equals("run") ? 5 : id.equals("level0") ? 1 : 3;
+            } else if (entry.startsWith("tape:")) {
+                pay += 3; // TRC pays a bounty for recovered tapes
             } else if (entry.startsWith("film:")) {
                 footage++;
                 pay += 2;
@@ -171,6 +175,10 @@ public final class Company {
                 PENDING_DEPLOY.remove(player.getUuid());
                 startDeployment(player);
                 LevelTransitions.send(player, BackroomsLevel.LEVEL0, "company.backrooms.inserted");
+                if (!player.getAttachedOrCreate(BOOTED)) { // first deployment: the bodycam boots up
+                    player.setAttached(BOOTED, true);
+                    com.backroomsmod.entity.Jumpscares.send(player, "boot");
+                }
             }
             if (server.getTicks() % 20 == 0) {
                 if (ModWorldgen.isBackrooms(player.getWorld())) filmEntities(player);

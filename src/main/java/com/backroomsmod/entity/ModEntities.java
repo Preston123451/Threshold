@@ -32,6 +32,13 @@ public final class ModEntities {
     public static final EntityType<WandererMimicEntity> WANDERER_MIMIC = register("wanderer_mimic",
             EntityType.Builder.create(WandererMimicEntity::new, SpawnGroup.MONSTER).dimensions(0.6f, 1.95f).eyeHeight(1.62f));
 
+    public static final EntityType<CeilingWatcherEntity> CEILING_WATCHER = register("ceiling_watcher",
+            EntityType.Builder.create(CeilingWatcherEntity::new, SpawnGroup.MONSTER).dimensions(0.6f, 2.2f).eyeHeight(0.3f));
+    public static final EntityType<CameraManEntity> CAMERA_MAN = register("camera_man",
+            EntityType.Builder.create(CameraManEntity::new, SpawnGroup.MONSTER).dimensions(0.6f, 1.95f).eyeHeight(1.7f));
+    public static final EntityType<FacelingEntity> FACELING = register("faceling",
+            EntityType.Builder.create(FacelingEntity::new, SpawnGroup.MONSTER).dimensions(0.6f, 1.95f).eyeHeight(1.7f));
+
     public static final EntityType<SeatEntity> SEAT = register("seat",
             EntityType.Builder.<SeatEntity>create(SeatEntity::new, SpawnGroup.MISC)
                     .dimensions(0.01f, 0.01f).disableSaving().disableSummon());
@@ -51,5 +58,8 @@ public final class ModEntities {
         FabricDefaultAttributeRegistry.register(NIGHTMARE, NightmareEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(PLAYER_MIMIC, PlayerMimicEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(WANDERER_MIMIC, WandererMimicEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(CEILING_WATCHER, CeilingWatcherEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(CAMERA_MAN, CameraManEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(FACELING, FacelingEntity.createAttributes());
     }
 }

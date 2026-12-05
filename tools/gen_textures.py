@@ -777,3 +777,39 @@ pt2 = np.zeros((16, 16, 4))
 pt2[..., :3] = np.array((255, 248, 236)) + rng.normal(0, 4, (16, 16, 1))
 pt2[..., 3] = 170 + rng.integers(0, 50, (16, 16))
 save(pt2, "textures/block/threshold_portal.png")
+
+
+# ================================ v0.8: roadmap entities & items ================================
+cw = biped_skin((40, 36, 34), (60, 54, 50), 7)       # Ceiling Watcher: soot-dark, long-limbed
+cw[10:12, 9:11, :3] = cw[10:12, 13:15, :3] = (230, 225, 200)
+cw[13:15, 9:15, :3] = (20, 10, 10)
+cwe = np.zeros((64, 64, 4)); cwe[10:12, 9:11] = cwe[10:12, 13:15] = (255, 250, 220, 255)
+save(cw, "textures/entity/ceiling_watcher.png"); save(cwe, "textures/entity/ceiling_watcher_eyes.png")
+
+cm2 = biped_skin((92, 94, 100), (16, 16, 18), 4)      # Camera Man: grey suit, a camera for a head
+cm2[8:16, 8:16, :3] = (18, 18, 20)
+cm2[10:14, 10:14, :3] = (60, 60, 70)
+cm2[11:13, 11:13, :3] = (200, 30, 30)                 # lens
+cm2[0:8, 8:16, :3] = (24, 24, 26)
+cm2[16:32, 16:40, :3] = np.array((70, 72, 78)) + rng.normal(0, 3, (16, 24, 1))
+cm2[20:32, 19:21, :3] = (150, 20, 20)                 # red tie
+cme = np.zeros((64, 64, 4)); cme[11:13, 11:13] = (255, 40, 40, 255)
+save(cm2, "textures/entity/camera_man.png"); save(cme, "textures/entity/camera_man_eyes.png")
+
+fc = biped_skin((222, 214, 204), (228, 220, 210), 4)  # Faceling: pale and completely faceless
+fc[16:32, 16:40, :3] = np.array((60, 64, 74)) + rng.normal(0, 4, (16, 24, 1))   # plain clothes
+save(fc, "textures/entity/faceling.png"); save(np.zeros((64, 64, 4)), "textures/entity/faceling_eyes.png")
+
+save(sprite([
+    "................", "................", "..kkkkkkkkkkkk..", "..kwwwwwwwwwwk..", "..kwllllllllwk..",
+    "..kwwwwwwwwwwk..", "..kkkkkkkkkkkk..", "..kkggkkkkggkk..", "..kgkkgkkgkkgk..", "..kkggkkkkggkk..",
+    "..kkkkkkkkkkkk..", "..kkkkkkkkkkkk..", "................", "................", "................", "................"],
+    {"k": (24, 24, 26, 255), "w": (230, 226, 210, 255), "l": (190, 40, 40, 255), "g": (110, 110, 118, 255)}),
+    "textures/item/vhs_tape.png")
+save(sprite([
+    "................", "......kkkk......", ".....kmmmmk.....", "....kmggggmk....", "....kmgGggmk....",
+    "....kmgGGgmk....", "....kmggggmk....", "....kmmmmmmk....", "....kmrmmbmk....", "....kmmmmmmk....",
+    "....kmmmmmmk....", "....kyyyyyyk....", ".....kkkkkk.....", "......kk........", "......kk........", "................"],
+    {"k": (20, 20, 22, 255), "m": (66, 70, 76, 255), "g": (20, 60, 30, 255), "G": (110, 255, 140, 255),
+     "r": (220, 50, 50, 255), "b": (90, 150, 255, 255), "y": (230, 180, 40, 255)}),
+    "textures/item/trc_locator.png")

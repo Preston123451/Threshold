@@ -67,6 +67,18 @@ public class PoolroomsChunkGenerator extends BackroomsChunkGenerator {
         return new int[]{x0, z0};
     }
 
+    /** Origin of the nearest Grand Natatorium to the world origin (for previews/tests). */
+    public static int[] firstHall() {
+        for (int m = 0; m < 50; m++) {
+            for (int mx = -m; mx <= m; mx++) {
+                for (int mz = -m; mz <= m; mz++) {
+                    if (r(mx, mz, 50) < 0.5) return new int[]{(mx * MACRO + 1) * CELL, (mz * MACRO + 1) * CELL};
+                }
+            }
+        }
+        return new int[]{0, 0};
+    }
+
     /** Wall band tunnel: is there an arched tunnel through this wall segment? */
     private static boolean tunnel(int cx, int cz, boolean alongZ) {
         return r(cx, cz, alongZ ? 2 : 3) < 0.8;

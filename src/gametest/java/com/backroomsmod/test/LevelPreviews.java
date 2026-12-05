@@ -39,13 +39,20 @@ public class LevelPreviews implements FabricGameTest {
                 case END -> new ThresholdChunkGenerator(biome);
             };
             int size = level == BackroomsLevel.END ? 400 : 200, s = 2;
-            int ox = level == BackroomsLevel.END ? -20 : level == BackroomsLevel.RUN ? -10 : 0;
-            int oz = level == BackroomsLevel.END || level == BackroomsLevel.RUN ? -size / 2 : 0;
+            int ox0 = 0; int ox = level == BackroomsLevel.END ? -20 : level == BackroomsLevel.RUN ? -10 : 0;
+            int oz0 = 0; int oz = level == BackroomsLevel.END || level == BackroomsLevel.RUN ? -size / 2 : 0;
+            if (level == BackroomsLevel.POOLROOMS) { // centre on a Grand Natatorium
+                int[] h = PoolroomsChunkGenerator.firstHall();
+                ox = h[0] - 20;
+                oz = h[1] - 20;
+            }
             int head = level.spawnY + 1;
             BufferedImage plan = new BufferedImage(size * s, size * s, BufferedImage.TYPE_INT_RGB);
             int height = gen.getWorldHeight();
             BufferedImage section = new BufferedImage(size * s, height * 4, BufferedImage.TYPE_INT_RGB);
-            int sectionZ = level == BackroomsLevel.END || level == BackroomsLevel.RUN ? 0 : level.findSpawn(net.minecraft.util.math.random.Random.create(1)).getZ();
+            int sectionZ = level == BackroomsLevel.END || level == BackroomsLevel.RUN ? 0
+                    : level == BackroomsLevel.POOLROOMS ? oz + 20 + 3 + 40
+                    : level.findSpawn(net.minecraft.util.math.random.Random.create(1)).getZ();
             for (int x = 0; x < size; x++) {
                 for (int z = 0; z < size; z++) {
                     var col = gen.getColumnSample(ox + x, oz + z, ctx.getWorld(), null);

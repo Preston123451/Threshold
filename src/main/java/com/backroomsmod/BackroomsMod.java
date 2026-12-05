@@ -36,6 +36,9 @@ public class BackroomsMod implements ModInitializer {
         ModEntities.init();
         ModItems.init();
         ModWorldgen.init();
+        com.backroomsmod.world.ThresholdRules.init();
+        com.backroomsmod.world.Blackouts.init();
+        com.backroomsmod.item.Locator.init();
         Noclip.init();
         LevelTransitions.init();
         BackroomsSpawner.init();

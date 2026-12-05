@@ -21,19 +21,22 @@ Also: suffocating in a wall in the normal world has a small chance to noclip you
 
 ## Levels
 
-You descend through the levels in order:
+You descend through the levels in order. Every level has its own landmark rooms.
 
 | # | Level | What it's like |
 |---|---|---|
-| **0** | The Yellow Rooms | Endless maze, damp carpet, humming lights, dark zones, rare abandoned offices. |
-| **1** | The Warehouse | Cold concrete. Pillars, puddles, stacks of supply crates. |
-| **2** | Pipe Tunnels | Cramped and hot. Scalding steam vents and holes in the floor. |
-| **3** | Parking Deep | An endless underground garage. Sodium lights, abandoned cars. |
-| **4** | Hotel Vacancy | Red-and-gold corridors and dark rooms. Not every door leads to a room. |
-| **5** | The Poolrooms | Bright white tile and still water. Nothing hunts you here. Rest. |
-| **!** | Run | One long red corridor. Something is chasing you. The door at the end is the way out. |
+| **0** | The Yellow Rooms | The endless maze. Two-storey atriums, flooded rooms, cubicle farms, abandoned offices. |
+| **1** | The Warehouse | Cold concrete. Storage aisles, container yards, puddles. |
+| **2** | Pipe Tunnels | Cramped and hot. Steam vents, holes in the floor, towering boiler rooms. |
+| **3** | Parking Deep | An endless garage. Abandoned cars, stairwells to nowhere, collapsed ceilings. |
+| **4** | Hotel Vacancy | Red-and-gold corridors, dark rooms, a grand lobby. Not every door leads to a room. |
+| **5** | Closing Time | A dead two-storey mall. Escalators, fountains, skylights, mannequins in the windows. |
+| **6** | Blue Hour | A school at dusk. Lockers, chalkboards, courtyards under a deep blue sky. |
+| **7** | The Poolrooms | White tile, vaulted tunnels, pillar pools, skylights — and the Grand Natatorium. Nothing hunts you here. |
+| **!** | Run | One long red corridor. Something is chasing you. |
+| **∞** | THE THRESHOLD | A causeway across a sunset sea, under colossal arches. At the end, the Door. |
 
-Every way down takes you to the next level: **Exit Doors**, **crouching against a wall** for a few seconds, or **falling through the floor**. Die, and you start over at Level 0.
+Every way down takes you one level deeper: **Exit Doors** (watch out for Door Mimics), **crouching against a wall**, or **falling through the floor**. Die, and you start over at Level 0. Walk through the Door at the end of THE THRESHOLD to truly escape.
 
 ## Entities
 
@@ -45,10 +48,18 @@ Every way down takes you to the next level: **Exit Doors**, **crouching against 
 - **Hollow** — the thing in Level !.
 - **Wanderer** — a friendly survivor who trades.
 - **Nightmare** — what followed you home.
+- **Ceiling Watcher** — hangs from the ceiling. Don't stand still underneath it.
+- **Camera Man** — only shows up in the camera's static. It's filming you too.
+- **Faceling** — harmless, unless you shine a light in its face.
+- **Mimics** — a player who isn't, a crate that bites, a door that lies, a Wanderer with the wrong eyes. Learn their tells.
 
 ## Sanity
 
 Drains in the dark, near entities, and the longer you're down there. Recovers in light, in the Poolrooms, sitting in office chairs, with Almond Water and Calm Pills. Low sanity brings hallucinations: footsteps behind you, whispers, things that aren't there, and at zero, it starts to hurt.
+
+## The job
+
+Every deployment TRC hands you a **contract**. Complete it and extract for bonus chits and XP, and climb the ranks from Trainee to Site Lead to unlock better gear: Pro Flashlight, TRC Locator, Noclip Charge, Extraction Beacon, Golden Almond Water. Collect all **12 VHS tapes** to learn what TRC really wants.
 
 ## Controls
 
@@ -71,6 +82,16 @@ Every camera effect can be turned off — press **O** in game (or use Mod Menu),
 | `customFog` | true | Coloured per-level fog (off = vanilla fog) |
 | `cameraShake` | 1.0 | Handheld shake, 0 (off) to 3 |
 | `jumpscares` | true | Full-screen jumpscare images (sounds still play) |
+
+## Server settings (game rules)
+
+| Rule | Default | |
+|---|---|---|
+| `thresholdSanityDrain` | 1.0 | Sanity drain multiplier |
+| `thresholdNoclipChance` | 20 | % chance per suffocation hit to noclip in |
+| `thresholdNightmares` | true | Nightmares after escaping |
+| `thresholdBlackouts` | true | Random power cuts |
+| `thresholdHardcore` | false | 3× noclip chance, 1.5× sanity drain, more entities |
 
 ## Install
 

@@ -16,6 +16,10 @@ public final class JumpscareOverlay {
     private static int ticksLeft;
 
     public static void trigger(String kind) {
+        if (kind.equals("boot")) {
+            BootSequence.start();
+            return;
+        }
         Bodycam.kick();
         MinecraftClient client = MinecraftClient.getInstance();
         client.getSoundManager().play(PositionedSoundInstance.master(ModSounds.JUMPSCARE, 1.0f, 1.0f));

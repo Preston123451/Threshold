@@ -166,5 +166,11 @@
       }
     ],
     "subtitle": "subtitles.threshold.ambient.the_threshold.loop"
+  },
+  "item.vhs_tape.play": {
+    "sounds": [
+      "threshold:vhs_tape"
+    ],
+    "subtitle": "subtitles.threshold.item.vhs_tape.play"
   }
 }

@@ -107,6 +107,7 @@ public final class Sanity {
             if (company) delta += 0.1f;
         }
 
+        if (delta < 0) delta *= com.backroomsmod.world.ThresholdRules.sanityDrain(world);
         float sanity = MathHelper.clamp(get(player) + delta, 0f, MAX);
         player.setAttached(SANITY, sanity);
         if (inBackrooms) applyEffects(player, world, sanity);

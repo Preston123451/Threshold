@@ -64,6 +64,26 @@ public class BackroomsClient implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntities.WANDERER, WandererRenderer::new);
         EntityRendererRegistry.register(ModEntities.SEAT, EmptyEntityRenderer::new);
         EntityRendererRegistry.register(ModEntities.PLAYER_MIMIC, PlayerMimicRenderer::new);
+        EntityRendererRegistry.register(ModEntities.FACELING, ctx -> new StalkerRenderer<>(ctx, "faceling", 0.95f, 1.05f));
+        EntityRendererRegistry.register(ModEntities.CEILING_WATCHER, ctx -> new StalkerRenderer<com.backroomsmod.entity.CeilingWatcherEntity>(
+                ctx, "ceiling_watcher", 0.8f, 1.15f) {
+            @Override
+            protected void scale(com.backroomsmod.entity.CeilingWatcherEntity e, MatrixStack m, float td) {
+                super.scale(e, m, td);
+                if (e.isHanging()) { // head-down from the ceiling
+                    m.translate(0, e.getHeight() / 1.15f + 0.1f, 0);
+                    m.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_Z.rotationDegrees(180f));
+                }
+            }
+        });
+        EntityRendererRegistry.register(ModEntities.CAMERA_MAN, ctx -> new StalkerRenderer<com.backroomsmod.entity.CameraManEntity>(
+                ctx, "camera_man", 1.0f, 1.0f) {
+            @Override
+            public boolean shouldRender(com.backroomsmod.entity.CameraManEntity e, net.minecraft.client.render.Frustum f,
+                                        double x, double y, double z) {
+                return Bodycam.glitching() && super.shouldRender(e, f, x, y, z); // only visible in the glitches
+            }
+        });
         EntityRendererRegistry.register(ModEntities.WANDERER_MIMIC, WandererMimicRenderer::new);
 
         for (var item : new net.minecraft.item.Item[]{ModItems.FLASHLIGHT, ModItems.PRO_FLASHLIGHT}) {
@@ -84,6 +104,8 @@ public class BackroomsClient implements ClientModInitializer {
 
         ClientPlayNetworking.registerGlobalReceiver(SanityPayload.ID,
                 (payload, context) -> SanityHud.sanity = payload.sanity());
+        ClientPlayNetworking.registerGlobalReceiver(com.backroomsmod.item.Locator.Payload.ID,
+                (payload, context) -> Bodycam.locatorPing(payload));
         ClientPlayNetworking.registerGlobalReceiver(Jumpscares.Payload.ID,
                 (payload, context) -> JumpscareOverlay.trigger(payload.kind()));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> SanityHud.sanity = 100f);
@@ -93,6 +115,7 @@ public class BackroomsClient implements ClientModInitializer {
         HudRenderCallback.EVENT.register(Bodycam::render);
         HudRenderCallback.EVENT.register(SanityHud::render);
         HudRenderCallback.EVENT.register(JumpscareOverlay::render);
+        HudRenderCallback.EVENT.register(BootSequence::render);
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (flashlightKey.wasPressed()) {
@@ -113,6 +136,7 @@ public class BackroomsClient implements ClientModInitializer {
             Ambience.tick(client);
             Bodycam.tick(client);
             JumpscareOverlay.tick();
+            BootSequence.tick();
         });
     }
 

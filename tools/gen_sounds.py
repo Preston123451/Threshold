@@ -278,3 +278,19 @@ pad *= 0.5 + 0.5 * np.sin(2 * np.pi * 0.1 * t) ** 2
 waves = loopable_noise(400) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.2 * t))
 shimmer = np.sin(2 * np.pi * 1174.7 * t) * 0.04 * (0.5 + 0.5 * np.sin(2 * np.pi * 0.3 * t))
 write("the_threshold_loop", pad * 0.25 + waves * 0.5 + shimmer, peak=0.45)
+
+# VHS tape: mechanism clunk, then hiss with a warbling, muffled voice-like murmur
+t = t_axis(2.4)
+clunk = np.zeros(len(t))
+clunk[:3000] = rng.normal(0, 1, 3000) * np.exp(-np.arange(3000) / 400)
+hiss = (rng.normal(0, 1, len(t)) - lowpass(rng.normal(0, 1, len(t)), 3)) * 0.15
+syll = np.zeros(len(t))
+pos = 0.5
+while pos < 2.2:
+    d = 0.1 + rng.random() * 0.2
+    a, b = int(pos * SR), int(min(len(t), (pos + d) * SR))
+    syll[a:b] = np.sin(np.linspace(0, np.pi, b - a))
+    pos += d + rng.random() * 0.15
+voice = np.sin(2 * np.pi * (140 + 30 * np.sin(2 * np.pi * 3 * t)) * t) * syll
+voice = lowpass(np.tanh(3 * voice), 25) * 0.6
+write("vhs_tape", clunk * 0.8 + hiss + voice * (0.8 + 0.2 * np.sin(2 * np.pi * 0.8 * t)), peak=0.7)

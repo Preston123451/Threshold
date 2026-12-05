@@ -25,7 +25,7 @@ public final class BackroomsSpawner {
     private static final int CHECK_INTERVAL = 100;
     private static final int SAFE_TICKS_AFTER_ARRIVAL = 20 * 45;
 
-    private enum Where { BEHIND, ANYWHERE, DARK }
+    private enum Where { BEHIND, ANYWHERE, DARK, CEILING }
 
     private record Rule(EntityType<? extends MobEntity> type, Set<BackroomsLevel> levels, float chance,
                         Where where, double minDist, double maxDist, boolean hostile, float heightOffset) {}
@@ -43,6 +43,9 @@ public final class BackroomsSpawner {
                 new Rule(ModEntities.PARTY_GUEST, EnumSet.of(L0, HOTEL, MALL), 0.06f, Where.ANYWHERE, 16, 28, true, 0),
                 new Rule(ModEntities.WANDERER, EnumSet.of(POOL, HOTEL, L1), 0.06f, Where.ANYWHERE, 12, 24, false, 0),
                 new Rule(ModEntities.PLAYER_MIMIC, EnumSet.of(L0, L1, PARK, HOTEL, MALL, SCHOOL), 0.05f, Where.ANYWHERE, 20, 30, true, 0),
+                new Rule(ModEntities.CEILING_WATCHER, EnumSet.of(L0, HOTEL, MALL, SCHOOL), 0.06f, Where.CEILING, 10, 24, true, 0),
+                new Rule(ModEntities.CAMERA_MAN, EnumSet.of(L0, L1, PARK, MALL, SCHOOL), 0.04f, Where.BEHIND, 18, 28, true, 0),
+                new Rule(ModEntities.FACELING, EnumSet.of(L1, PARK, MALL, SCHOOL), 0.08f, Where.ANYWHERE, 14, 28, true, 0),
                 new Rule(ModEntities.WANDERER_MIMIC, EnumSet.of(POOL, HOTEL, L1), 0.03f, Where.ANYWHERE, 12, 24, true, 0));
     }
 
@@ -62,7 +65,7 @@ public final class BackroomsSpawner {
             boolean settled = LevelTransitions.ticksSinceArrival(player) >= SAFE_TICKS_AFTER_ARRIVAL;
             for (Rule rule : RULES) {
                 if (!rule.levels.contains(level) || (rule.hostile && !settled)) continue;
-                if (world.random.nextFloat() > rule.chance) continue;
+                if (world.random.nextFloat() > rule.chance * com.backroomsmod.world.ThresholdRules.spawnRate(world)) continue;
                 if (rule.where == Where.DARK && !inDark(world, player)) continue;
                 if (!world.getEntitiesByType(rule.type, player.getBoundingBox().expand(64, 16, 64), e -> true).isEmpty()) continue;
                 trySpawn(world, player, level, rule);
@@ -92,9 +95,24 @@ public final class BackroomsSpawner {
             if (rule.where == Where.DARK && world.getLightLevel(LightType.BLOCK, pos.up()) >= 4) continue;
             MobEntity mob = rule.type.create(world);
             if (mob == null) return;
-            mob.refreshPositionAndAngles(x + 0.5, level.spawnY + rule.heightOffset, z + 0.5, world.random.nextFloat() * 360f, 0f);
+            double y = level.spawnY + rule.heightOffset;
+            if (rule.where == Where.CEILING) { // hang from the first ceiling above the floor
+                BlockPos.Mutable up = pos.mutableCopy();
+                while (up.getY() < level.spawnY + 12 && world.getBlockState(up).isAir()) up.move(0, 1, 0);
+                if (world.getBlockState(up).isAir()) continue;
+                y = up.getY() - mob.getHeight();
+            }
+            mob.refreshPositionAndAngles(x + 0.5, y, z + 0.5, world.random.nextFloat() * 360f, 0f);
             mob.initialize(world, world.getLocalDifficulty(pos), SpawnReason.EVENT, null);
             world.spawnEntity(mob);
+            if (rule.type == ModEntities.HOUND) { // hounds hunt in packs
+                for (int i = 0, extra = 1 + world.random.nextInt(2); i < extra; i++) {
+                    MobEntity packmate = rule.type.create(world);
+                    if (packmate == null || !level.isWalkable(x + i + 1, z)) continue;
+                    packmate.refreshPositionAndAngles(x + i + 1.5, y, z + 0.5, world.random.nextFloat() * 360f, 0f);
+                    world.spawnEntity(packmate);
+                }
+            }
             return;
         }
     }

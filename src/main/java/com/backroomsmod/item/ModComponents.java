@@ -18,6 +18,11 @@ public final class ModComponents {
             BackroomsMod.id("note_id"),
             ComponentType.<Integer>builder().codec(Codec.INT).packetCodec(PacketCodecs.VAR_INT).build());
 
+    /** Which VHS tape this is (assigned when first played). */
+    public static final ComponentType<Integer> TAPE_ID = Registry.register(Registries.DATA_COMPONENT_TYPE,
+            BackroomsMod.id("tape_id"),
+            ComponentType.<Integer>builder().codec(Codec.INT).packetCodec(PacketCodecs.VAR_INT).build());
+
     public static void init() {}
 
     private ModComponents() {}

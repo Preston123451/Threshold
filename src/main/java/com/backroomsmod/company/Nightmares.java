@@ -42,6 +42,7 @@ public final class Nightmares {
         ServerTickEvents.END_SERVER_TICK.register(Nightmares::tick);
         EntitySleepEvents.ALLOW_SLEEPING.register((player, pos) -> {
             if (!(player instanceof ServerPlayerEntity sp) || !isHaunted(sp)) return null;
+            if (!sp.getServerWorld().getGameRules().getBoolean(com.backroomsmod.world.ThresholdRules.NIGHTMARES)) return null;
             if (findNightmare(sp) != null) return PlayerEntity.SleepFailureReason.NOT_SAFE;
             if (isNight(sp.getWorld()) && !visitedTonight(sp) && rollTonight(sp)) {
                 summon(sp); // closing your eyes is exactly what it was waiting for
@@ -72,6 +73,7 @@ public final class Nightmares {
         if (server.getTicks() % 20 != 0) return;
         for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
             if (!isHaunted(player) || player.isSpectator() || player.isCreative()) continue;
+            if (!player.getServerWorld().getGameRules().getBoolean(com.backroomsmod.world.ThresholdRules.NIGHTMARES)) continue;
             if (player.getWorld().getRegistryKey() != World.OVERWORLD) continue;
             NightmareEntity active = findNightmare(player);
             if (!isNight(player.getWorld())) {

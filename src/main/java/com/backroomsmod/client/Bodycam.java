@@ -67,6 +67,44 @@ public final class Bodycam {
         glitch = 1f;
     }
 
+    /** The camera is glitching right now (the Camera Man shows up only in these moments). */
+    public static boolean glitching() {
+        return glitch > 0.3f;
+    }
+
+    /** Latest TRC Locator ping and when it arrived. */
+    public static com.backroomsmod.item.Locator.Payload locator;
+    private static long locatorTime;
+
+    public static void locatorPing(com.backroomsmod.item.Locator.Payload p) {
+        locator = p;
+        locatorTime = System.currentTimeMillis();
+    }
+
+    private static final String[] ARROWS = {"↑", "↗", "→", "↘", "↓", "↙", "←", "↖"};
+
+    private static void renderLocator(DrawContext ctx, MinecraftClient client, int w, int h) {
+        var p = client.player;
+        boolean holding = p.getMainHandStack().isOf(com.backroomsmod.item.ModItems.TRC_LOCATOR)
+                || p.getOffHandStack().isOf(com.backroomsmod.item.ModItems.TRC_LOCATOR);
+        if (!holding) return;
+        Text label;
+        int color = 0x60FF80;
+        if (locator == null || System.currentTimeMillis() - locatorTime > 4000 || locator.distance() < 0
+                || client.world.random.nextFloat() < 0.04f) { // it glitches out now and then
+            label = Text.translatable("hud.threshold.locator_none");
+            color = 0xA0A0A0;
+        } else {
+            double bearing = Math.toDegrees(Math.atan2(-locator.dx(), locator.dz())); // MC yaw convention
+            double rel = MathHelper.wrapDegrees(bearing - p.getYaw());
+            int idx = Math.floorMod((int) Math.round(rel / 45.0), 8);
+            label = Text.translatable("hud.threshold.locator", ARROWS[idx], locator.distance());
+        }
+        int tw = client.textRenderer.getWidth(label);
+        int jitter = client.world.random.nextInt(10) == 0 ? client.world.random.nextInt(3) - 1 : 0;
+        ctx.drawTextWithShadow(client.textRenderer, label, (w - tw) / 2 + jitter, h - 70, color);
+    }
+
     // --- camera shake (called from the GameRenderer mixin) ----------------------------------
 
     private static boolean finale(MinecraftClient client) {
@@ -122,6 +160,7 @@ public final class Bodycam {
                 ctx.fill(0, barY, w, barY + 6, 0x55FFFFFF);
             }
         }
+        renderLocator(ctx, client, w, h);
         if (!ThresholdConfig.bodycam) return;
 
         int white = 0xE8E8E8;

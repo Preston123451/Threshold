@@ -9,15 +9,13 @@ import net.minecraft.server.network.ServerPlayerEntity;
 
 /** Getting in: suffocating in a wall in the normal world can noclip you into Level 0. */
 public final class Noclip {
-    /** Chance per suffocation hit to fall into the Backrooms instead of taking damage. */
-    public static final float CHANCE = 0.2f;
 
     public static void init() {
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
             if (entity instanceof ServerPlayerEntity player
                     && source.isOf(DamageTypes.IN_WALL)
                     && !ModWorldgen.isBackrooms(player.getWorld())
-                    && player.getRandom().nextFloat() < CHANCE) {
+                    && player.getRandom().nextFloat() < ThresholdRules.noclipChance(player.getWorld())) {
                 sendToLevel0(player);
                 return false;
             }

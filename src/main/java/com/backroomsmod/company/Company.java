@@ -77,6 +77,7 @@ public final class Company {
         give(player, new ItemStack(ModItems.BATTERY, 2));
         give(player, new ItemStack(ModItems.ALMOND_WATER, 2));
         give(player, new ItemStack(ModBlocks.SUPPLY_TERMINAL));
+        give(player, new ItemStack(ModItems.WALKIE_TALKIE));
         player.sendMessage(Text.translatable("company.backrooms.welcome").formatted(Formatting.GOLD), false);
     }
 

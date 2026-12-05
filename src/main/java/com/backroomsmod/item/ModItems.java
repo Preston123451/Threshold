@@ -55,6 +55,7 @@ public final class ModItems {
             .maxCount(8).food(new FoodComponent.Builder().nutrition(4).saturationModifier(0.8f).alwaysEdible().build()), 100f, 1));
 
     public static final Item VHS_TAPE = register("vhs_tape", new VhsTapeItem(new Item.Settings().maxCount(1)));
+    public static final Item WALKIE_TALKIE = register("walkie_talkie", new WalkieTalkie(new Item.Settings().maxCount(1)));
     public static final Item TRC_LOCATOR = register("trc_locator", new Item(new Item.Settings().maxCount(1)));
 
     public static final Item SMILER_SPAWN_EGG = egg("smiler", ModEntities.SMILER, 0x050505, 0xf4f0d8);
@@ -67,6 +68,8 @@ public final class ModItems {
     public static final Item CEILING_WATCHER_SPAWN_EGG = egg("ceiling_watcher", ModEntities.CEILING_WATCHER, 0x2a2a2a, 0xc8c0a8);
     public static final Item CAMERA_MAN_SPAWN_EGG = egg("camera_man", ModEntities.CAMERA_MAN, 0x6a6a70, 0xd02020);
     public static final Item FACELING_SPAWN_EGG = egg("faceling", ModEntities.FACELING, 0xd8d0c8, 0xd8d0c8);
+    public static final Item CARPET_CRAWLER_SPAWN_EGG = egg("carpet_crawler", ModEntities.CARPET_CRAWLER, 0x8a7444, 0x3a2a1a);
+    public static final Item FLICKER_SPAWN_EGG = egg("flicker", ModEntities.FLICKER, 0x0a0a10, 0xf0f0d0);
     public static final Item WANDERER_MIMIC_SPAWN_EGG = egg("wanderer_mimic", ModEntities.WANDERER_MIMIC, 0x5a4632, 0x8a1010);
 
     private static Item egg(String name, net.minecraft.entity.EntityType<? extends net.minecraft.entity.mob.MobEntity> type,
@@ -108,6 +111,9 @@ public final class ModItems {
                         entries.add(FACELING_SPAWN_EGG);
                         entries.add(VHS_TAPE);
                         entries.add(TRC_LOCATOR);
+                        entries.add(WALKIE_TALKIE);
+                        entries.add(CARPET_CRAWLER_SPAWN_EGG);
+                        entries.add(FLICKER_SPAWN_EGG);
                         entries.add(ModBlocks.MIMIC_CRATE);
                         entries.add(ModBlocks.MIMIC_DOOR);
                         entries.add(ModBlocks.SUPPLY_CRATE);

@@ -32,20 +32,23 @@ public final class BackroomsSpawner {
 
     private static final BackroomsLevel L0 = BackroomsLevel.LEVEL0, L1 = BackroomsLevel.LEVEL1, L2 = BackroomsLevel.LEVEL2,
             POOL = BackroomsLevel.POOLROOMS, PARK = BackroomsLevel.PARKING, HOTEL = BackroomsLevel.HOTEL,
-            MALL = BackroomsLevel.MALL, SCHOOL = BackroomsLevel.SCHOOL;
+            MALL = BackroomsLevel.MALL, SCHOOL = BackroomsLevel.SCHOOL, OFFICE = BackroomsLevel.OFFICE,
+            FACILITY = BackroomsLevel.FACILITY, DRAINED = BackroomsLevel.DRAINED;
 
     private static List<Rule> rules() {
         return List.of(
-                new Rule(ModEntities.STALKER, EnumSet.of(L0, L1, L2, PARK, HOTEL, MALL, SCHOOL), 0.15f, Where.BEHIND, 16, 32, true, 0),
-                new Rule(ModEntities.SMILER, EnumSet.of(L0, L1, L2, PARK, HOTEL, MALL, SCHOOL), 0.35f, Where.DARK, 12, 22, true, 1.2f),
+                new Rule(ModEntities.STALKER, EnumSet.of(L0, L1, L2, PARK, HOTEL, MALL, SCHOOL, OFFICE, FACILITY), 0.15f, Where.BEHIND, 16, 32, true, 0),
+                new Rule(ModEntities.SMILER, EnumSet.of(L0, L1, L2, PARK, HOTEL, MALL, SCHOOL, OFFICE, DRAINED), 0.35f, Where.DARK, 12, 22, true, 1.2f),
                 new Rule(ModEntities.HOUND, EnumSet.of(L1, L2, PARK, SCHOOL), 0.10f, Where.ANYWHERE, 20, 36, true, 0),
-                new Rule(ModEntities.LURKER, EnumSet.of(L0, L1, L2, PARK, HOTEL, MALL, SCHOOL), 0.06f, Where.BEHIND, 20, 30, true, 0),
+                new Rule(ModEntities.LURKER, EnumSet.of(L0, L1, L2, PARK, HOTEL, MALL, SCHOOL, OFFICE, FACILITY, DRAINED), 0.06f, Where.BEHIND, 20, 30, true, 0),
                 new Rule(ModEntities.PARTY_GUEST, EnumSet.of(L0, HOTEL, MALL), 0.06f, Where.ANYWHERE, 16, 28, true, 0),
                 new Rule(ModEntities.WANDERER, EnumSet.of(POOL, HOTEL, L1), 0.06f, Where.ANYWHERE, 12, 24, false, 0),
-                new Rule(ModEntities.PLAYER_MIMIC, EnumSet.of(L0, L1, PARK, HOTEL, MALL, SCHOOL), 0.05f, Where.ANYWHERE, 20, 30, true, 0),
-                new Rule(ModEntities.CEILING_WATCHER, EnumSet.of(L0, HOTEL, MALL, SCHOOL), 0.06f, Where.CEILING, 10, 24, true, 0),
-                new Rule(ModEntities.CAMERA_MAN, EnumSet.of(L0, L1, PARK, MALL, SCHOOL), 0.04f, Where.BEHIND, 18, 28, true, 0),
-                new Rule(ModEntities.FACELING, EnumSet.of(L1, PARK, MALL, SCHOOL), 0.08f, Where.ANYWHERE, 14, 28, true, 0),
+                new Rule(ModEntities.PLAYER_MIMIC, EnumSet.of(L0, L1, PARK, HOTEL, MALL, SCHOOL, OFFICE, FACILITY), 0.05f, Where.ANYWHERE, 20, 30, true, 0),
+                new Rule(ModEntities.CEILING_WATCHER, EnumSet.of(L0, HOTEL, MALL, SCHOOL, OFFICE), 0.06f, Where.CEILING, 10, 24, true, 0),
+                new Rule(ModEntities.CARPET_CRAWLER, EnumSet.of(L0, HOTEL, OFFICE), 0.07f, Where.ANYWHERE, 12, 24, true, 0),
+                new Rule(ModEntities.FLICKER, EnumSet.of(L0, L1, HOTEL, OFFICE, SCHOOL, FACILITY), 0.04f, Where.CEILING, 10, 24, true, 0),
+                new Rule(ModEntities.CAMERA_MAN, EnumSet.of(L0, L1, PARK, MALL, SCHOOL, OFFICE, FACILITY, DRAINED), 0.04f, Where.BEHIND, 18, 28, true, 0),
+                new Rule(ModEntities.FACELING, EnumSet.of(L1, PARK, MALL, SCHOOL, FACILITY), 0.08f, Where.ANYWHERE, 14, 28, true, 0),
                 new Rule(ModEntities.WANDERER_MIMIC, EnumSet.of(POOL, HOTEL, L1), 0.03f, Where.ANYWHERE, 12, 24, true, 0));
     }
 

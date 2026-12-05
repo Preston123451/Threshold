@@ -1,0 +1,7 @@
+{
+  "type": "threshold:office",
+  "generator": {
+    "type": "threshold:office",
+    "biome": "threshold:office"
+  }
+}

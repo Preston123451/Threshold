@@ -35,10 +35,13 @@ You descend through the levels in order. Every level has its own landmark rooms.
 | **2** | Pipe Tunnels | Cramped and hot. Steam vents, holes in the floor, towering boiler rooms. |
 | **3** | Parking Deep | An endless garage. Abandoned cars, stairwells to nowhere, collapsed ceilings. |
 | **4** | Hotel Vacancy | Red-and-gold corridors, dark rooms, a grand lobby. Not every door leads to a room. |
-| **5** | Closing Time | A dead two-storey mall. Escalators, fountains, skylights, mannequins in the windows. |
-| **6** | Blue Hour | A school at dusk. Lockers, chalkboards, courtyards under a deep blue sky. |
-| **7** | The Poolrooms | White tile, vaulted tunnels, pillar pools, skylights — and the Grand Natatorium. Nothing hunts you here. |
+| **5** | Static Office | An endless open-plan office. Cubicles, CRT monitors, glass conference rooms. |
+| **6** | Closing Time | A dead two-storey mall. Escalators, fountains, skylights, mannequins in the windows. |
+| **7** | Blue Hour | A school at dusk. Lockers, chalkboards, courtyards under a deep blue sky. |
+| **8** | Research Facility | TRC's own abandoned site. Labs, servers, archives — and containment cells that aren't empty. |
+| **9** | The Poolrooms | White tile, vaulted tunnels, pillar pools, skylights — and the Grand Natatorium. Nothing hunts you here. |
 | **!** | Run | One long red corridor. Something is chasing you. |
+| **?** | ??? | Some say there's something under the Grand Natatorium. |
 | **∞** | THE THRESHOLD | A causeway across a sunset sea, under colossal arches. At the end, the Door. |
 
 Every way down takes you one level deeper: **Exit Doors** (watch out for Door Mimics), **crouching against a wall**, or **falling through the floor**. Die, and you start over at Level 0. Walk through the Door at the end of THE THRESHOLD to truly escape.
@@ -56,6 +59,8 @@ Every way down takes you one level deeper: **Exit Doors** (watch out for Door Mi
 - **Ceiling Watcher** — hangs from the ceiling. Don't stand still underneath it.
 - **Camera Man** — only shows up in the camera's static. It's filming you too.
 - **Faceling** — harmless, unless you shine a light in its face.
+- **Carpet Crawler** — the carpet ripples. Keep moving.
+- **Flicker** — the lights die as it gets closer. Pin it in your flashlight beam.
 - **Mimics** — a player who isn't, a crate that bites, a door that lies, a Wanderer with the wrong eyes. Learn their tells.
 
 ## Sanity
@@ -73,6 +78,7 @@ Every deployment TRC hands you a **contract**. Complete it and extract for bonus
 | **G** | Toggle the bodycam flashlight (any flashlight in your inventory) |
 | **K** | Toggle camera static |
 | **O** | THRESHOLD settings (also in Mod Menu) |
+| Right-click Walkie-Talkie | Radio your position to teammates (their levels show on your bodycam) |
 | Crouch against a wall | ...see what happens |
 
 ## Settings

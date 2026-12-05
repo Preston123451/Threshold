@@ -172,5 +172,32 @@
       "threshold:vhs_tape"
     ],
     "subtitle": "subtitles.threshold.item.vhs_tape.play"
+  },
+  "ambient.office.loop": {
+    "sounds": [
+      {
+        "name": "threshold:office_loop",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.threshold.ambient.office.loop"
+  },
+  "ambient.facility.loop": {
+    "sounds": [
+      {
+        "name": "threshold:facility_loop",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.threshold.ambient.facility.loop"
+  },
+  "ambient.drained.loop": {
+    "sounds": [
+      {
+        "name": "threshold:drained_loop",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.threshold.ambient.drained.loop"
   }
 }

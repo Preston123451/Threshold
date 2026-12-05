@@ -97,8 +97,8 @@ the **Ideas inbox** at the bottom is for anything not sorted yet.
 - [x] Mimic tells: subtle giveaways (stiff walk, no footstep sound, wrong name color) so careful players can spot them
 
 ## v0.7 — New entities
-- [ ] Flicker — only exists while lights are off; lights flicker harder as it gets close
-- [ ] Carpet Crawler — hides flat under moist carpet, bumps along under the floor
+- [x] Flicker — eats the light around it; only hurts you in the dark; frozen by a flashlight beam; lights flicker harder as it gets close
+- [x] Carpet Crawler — a lump under the carpet that bursts out when you stand still, bumps along under the floor
 - [x] Faceling — faceless drifter
 - [x] Camera Man — follows you at a distance, only visible through the camcorder
 - [x] Ceiling Watcher — hangs in missing ceiling tiles, drops on players who stand still
@@ -109,14 +109,14 @@ the **Ideas inbox** at the bottom is for anything not sorted yet.
 - [x] Level "Parking Deep" — infinite parking garage, car alarms, sodium lights (one floor for now)
 - [x] Level "Closing Time" — dead mall, dark storefronts, escalators going nowhere, muzak
 - [x] Level "Hotel Vacancy" — carpeted hotel corridors, dark rooms, some doors lead to other levels
-- [ ] Level "Static Office" — cubicle farm, CRT monitors showing your own back
-- [ ] Level "Drained" — empty pool complex, dry tiles, a single pool that's way too deep
+- [x] Level "Static Office" — cubicle farm, CRT monitors
+- [x] Level "Drained" — empty pool complex (secret)
 
 ## v0.9 — Footage-inspired levels (YouTube found-footage style)
 Original designs inspired by the general look of popular Backrooms videos — not copies of any one series.
 - [x] Found-footage overlay (scanlines, timestamp, REC dot, tracking glitches) — built into the bodycam
-- [ ] Research facility level — sterile corridors, glass observation rooms, abandoned lab equipment, warning signs
-- [ ] Office complex level — grey cubicles, humming vending machines, stair wells that loop
+- [x] Research Facility (Level 8) — labs, servers, archives, occupied containment cells — sterile corridors, glass observation rooms, abandoned lab equipment, warning signs
+- [x] Office complex level (Static Office)
 - [x] Classic pool rooms (Poolrooms rebuilt: vaulted tunnels, pillar pools, Grand Natatorium)
 - [x] Red-light chase corridor (Level !, now with arches and alcoves)
 - [x] "Tape" collectibles (12 VHS tapes with lore, TRC bounty)
@@ -131,13 +131,20 @@ Original designs inspired by the general look of popular Backrooms videos — no
 - [x] Hardcore mode (/gamerule thresholdHardcore)
 
 ## Next up (ideas)
-- [ ] Carpet Crawler — hides flat under moist carpet
-- [ ] Flicker — only exists while lights are off
-- [ ] Level "Static Office" and "Drained" (empty pool complex)
-- [ ] Research facility level
-- [ ] Co-op: walkie-talkies, shared contracts, revive a downed teammate
-- [ ] Secret level reached only by noclipping in the Grand Natatorium's deep end
+- [x] Carpet Crawler — a lump under the carpet that bursts out when you stand still
+- [x] Flicker — eats the light around it; only hurts you in the dark; frozen by a flashlight beam
+- [x] Level "Static Office" (Level 5) and secret level "Drained" (down the Natatorium's drain)
+- [x] Research Facility (Level 8) — labs, servers, archives, occupied containment cells
+- [x] Co-op: Walkie-Talkie (teammates' level + distance on the bodycam, radio your position)
+- [ ] Co-op: shared contracts, revive a downed teammate
+- [x] Secret level reached through the Grand Natatorium's drain
 - [ ] Multiplayer playtest
+
+## Later ideas
+- [ ] A "deep end" boss in Drained
+- [ ] Daily TRC bulletin with a rotating bonus contract
+- [ ] Bodycam photo mode (save a still with the HUD burned in)
+- [ ] Player-built safe rooms that keep entities out
 
 ## Ideas inbox
 <!-- dump new ideas here, sort them later -->

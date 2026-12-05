@@ -37,6 +37,9 @@ public class LevelPreviews implements FabricGameTest {
                 case MALL -> new MallChunkGenerator(biome);
                 case SCHOOL -> new SchoolChunkGenerator(biome);
                 case END -> new ThresholdChunkGenerator(biome);
+                case OFFICE -> new OfficeChunkGenerator(biome);
+                case FACILITY -> new FacilityChunkGenerator(biome);
+                case DRAINED -> new DrainedChunkGenerator(biome);
             };
             int size = level == BackroomsLevel.END ? 400 : 200, s = 2;
             int ox0 = 0; int ox = level == BackroomsLevel.END ? -20 : level == BackroomsLevel.RUN ? -10 : 0;

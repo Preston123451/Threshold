@@ -62,6 +62,8 @@ public final class Contracts {
             new Template("reach", "poolrooms", 1, 4, 3),
             new Template("collect", "battery", 4, 3, 3),
             new Template("film", "hollow", 1, 5, 3),
+            new Template("reach", "office", 1, 3, 2),
+            new Template("reach", "facility", 1, 4, 3),
             new Template("reach", "mall", 1, 4, 3),
             new Template("reach", "school", 1, 4, 3),
             new Template("survive", "mall", 180, 4, 3),

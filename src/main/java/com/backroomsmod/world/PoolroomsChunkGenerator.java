@@ -244,8 +244,12 @@ public class PoolroomsChunkGenerator extends BackroomsChunkGenerator {
      */
     private static BlockState hallState(int hx, int y, int hz, int x, int z) {
         int size = 3 * CELL + BAND; // 51
-        if (y == 0 || y == HALL_ROOF) return Blocks.BEDROCK.getDefaultState();
+        if (y == HALL_ROOF) return Blocks.BEDROCK.getDefaultState();
         if (y > HALL_ROOF) return AIR;
+        int ci = hx - BAND - 22, ck = hz - BAND - 22;
+        boolean drain = ci * ci + ck * ck <= 2; // the deep end's drain: it goes somewhere
+        if (y == 0) return drain ? AIR : Blocks.BEDROCK.getDefaultState();
+        if (drain && y == 1) return WATER; // the floor gives way here
         boolean outer = hx < BAND || hz < BAND || hx >= size - BAND || hz >= size - BAND;
         if (outer) {
             if (y <= CEILING_Y + 1) {

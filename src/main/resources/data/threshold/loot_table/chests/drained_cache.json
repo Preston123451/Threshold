@@ -1,0 +1,79 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 2,
+        "max": 4
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "threshold:golden_almond_water",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "threshold:pay_chit",
+          "weight": 5,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2,
+                "max": 6
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "threshold:pro_flashlight",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "threshold:noclip_charge",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "threshold:vhs_tape",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "threshold:calm_pills",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "threshold:battery",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2,
+                "max": 4
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

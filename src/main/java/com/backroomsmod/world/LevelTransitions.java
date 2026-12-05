@@ -123,8 +123,9 @@ public final class LevelTransitions {
 
             // Fell out of the bottom of the level.
             if (player.getY() < -6) {
-                BackroomsLevel to = level.next() != null ? level.next() : BackroomsLevel.LEVEL0;
-                send(player, to, "message.backrooms.fall");
+                BackroomsLevel to = level == BackroomsLevel.POOLROOMS ? BackroomsLevel.DRAINED // down the drain...
+                        : level.next() != null ? level.next() : BackroomsLevel.LEVEL0;
+                send(player, to, to == BackroomsLevel.DRAINED ? "message.threshold.drain" : "message.backrooms.fall");
                 continue;
             }
 

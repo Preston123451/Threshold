@@ -22,7 +22,7 @@ import java.util.EnumSet;
  */
 public final class Blackouts {
     private static final EnumSet<BackroomsLevel> LIT = EnumSet.of(BackroomsLevel.LEVEL0, BackroomsLevel.LEVEL1,
-            BackroomsLevel.HOTEL, BackroomsLevel.SCHOOL, BackroomsLevel.MALL);
+            BackroomsLevel.HOTEL, BackroomsLevel.SCHOOL, BackroomsLevel.MALL, BackroomsLevel.OFFICE);
 
     public static void init() {
         ServerTickEvents.END_WORLD_TICK.register(Blackouts::tick);
@@ -52,7 +52,7 @@ public final class Blackouts {
         world.playSound(null, center, SoundEvents.BLOCK_BEACON_DEACTIVATE, SoundCategory.AMBIENT, 1.5f, 0.5f);
         player.sendMessage(Text.translatable("message.threshold.blackout").formatted(Formatting.DARK_GRAY, Formatting.ITALIC), true);
         if (world.random.nextBoolean()) {
-            var smiler = ModEntities.SMILER.create(world);
+            var smiler = (world.random.nextBoolean() ? ModEntities.SMILER : ModEntities.FLICKER).create(world);
             if (smiler != null) {
                 Vec3d behind = player.getPos().subtract(player.getRotationVec(1f).multiply(1, 0, 1).normalize().multiply(12));
                 smiler.refreshPositionAndAngles(behind.x, player.getEyeY(), behind.z, 0f, 0f);

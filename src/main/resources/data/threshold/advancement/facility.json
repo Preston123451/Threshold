@@ -1,0 +1,22 @@
+{
+  "parent": "threshold:school",
+  "display": {
+    "icon": {
+      "id": "minecraft:yellow_concrete"
+    },
+    "title": "Authorised Personnel",
+    "description": "Reach Level 8: the Research Facility",
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "enter": {
+      "trigger": "minecraft:changed_dimension",
+      "conditions": {
+        "to": "threshold:facility"
+      }
+    }
+  }
+}

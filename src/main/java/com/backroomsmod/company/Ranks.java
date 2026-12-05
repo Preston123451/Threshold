@@ -76,6 +76,7 @@ public final class Ranks {
         list.add(offer(4, new ItemStack(ModItems.FLASHLIGHT)));
         list.add(offer(3, new ItemStack(ModItems.CALM_PILLS, 2)));
         list.add(offer(2, new ItemStack(Items.COOKED_BEEF, 6)));
+        list.add(offer(2, new ItemStack(ModItems.WALKIE_TALKIE)));
         if (rank >= 1) {
             list.add(offer(5, new ItemStack(ModItems.DREAMCATCHER)));
             list.add(offer(8, new ItemStack(ModItems.PRO_FLASHLIGHT)));

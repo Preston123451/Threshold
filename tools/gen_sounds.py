@@ -294,3 +294,28 @@ while pos < 2.2:
 voice = np.sin(2 * np.pi * (140 + 30 * np.sin(2 * np.pi * 3 * t)) * t) * syll
 voice = lowpass(np.tanh(3 * voice), 25) * 0.6
 write("vhs_tape", clunk * 0.8 + hiss + voice * (0.8 + 0.2 * np.sin(2 * np.pi * 0.8 * t)), peak=0.7)
+
+# ---------------- v0.8 level ambience ----------------
+L = 10.0
+t = t_axis(L)
+# Static Office: printer whir, keyboard clacks from nowhere, a buzzing ballast
+clacks = np.zeros(len(t))
+for at in rng.random(40) * 9.9:
+    a = int(at * SR)
+    clacks[a:a + 400] += rng.normal(0, 1, 400) * np.exp(-np.arange(400) / 60)
+printer = np.sin(2 * np.pi * 220 * t) * (np.sin(2 * np.pi * 0.5 * t) > 0.7) * 0.15
+write("office_loop", clacks * 0.25 + printer + 0.08 * np.sin(2 * np.pi * 120 * t) + loopable_noise(70) * 0.2, peak=0.35)
+# Research Facility: ventilation, a slow instrument beep, a deep generator hum
+beep = np.zeros(len(t))
+for at in (1.0, 3.5, 6.0, 8.5):
+    a = int(at * SR)
+    tb = t_axis(0.12)
+    beep[a:a + len(tb)] = np.sin(2 * np.pi * 1760 * tb) * 0.2
+write("facility_loop", loopable_noise(25) * 0.35 + 0.15 * np.sin(2 * np.pi * 55 * t) + beep, peak=0.35)
+# Drained: hollow wind through empty pools and slow echoing drips
+wind = loopable_noise(500) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.1 * t))
+drips = np.zeros(len(t))
+for at, p in ((0.8, 700), (3.3, 820), (5.9, 640), (8.1, 760)):
+    d = drip(at, p)
+    drips += d + np.roll(d, int(0.3 * SR)) * 0.4 + np.roll(d, int(0.6 * SR)) * 0.15
+write("drained_loop", wind * 0.6 + drips * 0.5, peak=0.35)

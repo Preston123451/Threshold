@@ -81,6 +81,30 @@ public final class Bodycam {
         locatorTime = System.currentTimeMillis();
     }
 
+    /** Teammates on the radio: "name|level|distance;..." */
+    private static String roster = "";
+    private static long rosterTime;
+
+    public static void radio(String r) {
+        roster = r;
+        rosterTime = System.currentTimeMillis();
+    }
+
+    private static void renderRadio(DrawContext ctx, MinecraftClient client, int w, int h) {
+        if (roster.isEmpty() || System.currentTimeMillis() - rosterTime > 5000) return;
+        int y = h - 30 - 10 * roster.split(";").length;
+        for (String entry : roster.split(";")) {
+            String[] p = entry.split("\\|");
+            if (p.length < 3) continue;
+            Text where = p[1].isEmpty() ? Text.translatable("radio.threshold.outside")
+                    : Text.translatable("level.backrooms." + p[1]);
+            int dist = Integer.parseInt(p[2]);
+            Text line = Text.literal("📻 " + p[0] + " — ").append(where).append(dist >= 0 ? " · " + dist + "m" : "");
+            ctx.drawTextWithShadow(client.textRenderer, line, 16, y, 0x80E080);
+            y += 10;
+        }
+    }
+
     private static final String[] ARROWS = {"↑", "↗", "→", "↘", "↓", "↙", "←", "↖"};
 
     private static void renderLocator(DrawContext ctx, MinecraftClient client, int w, int h) {
@@ -164,6 +188,7 @@ public final class Bodycam {
             }
         }
         renderLocator(ctx, client, w, h);
+        renderRadio(ctx, client, w, h);
         if (!ThresholdConfig.bodycam) return;
 
         int white = 0xE8E8E8;

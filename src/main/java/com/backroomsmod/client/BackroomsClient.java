@@ -64,6 +64,8 @@ public class BackroomsClient implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntities.WANDERER, WandererRenderer::new);
         EntityRendererRegistry.register(ModEntities.SEAT, EmptyEntityRenderer::new);
         EntityRendererRegistry.register(ModEntities.PLAYER_MIMIC, PlayerMimicRenderer::new);
+        EntityRendererRegistry.register(ModEntities.FLICKER, ctx -> new StalkerRenderer<>(ctx, "flicker", 0.8f, 1.1f));
+        EntityRendererRegistry.register(ModEntities.CARPET_CRAWLER, CarpetCrawlerRenderer::new);
         EntityRendererRegistry.register(ModEntities.FACELING, ctx -> new StalkerRenderer<>(ctx, "faceling", 0.95f, 1.05f));
         EntityRendererRegistry.register(ModEntities.CEILING_WATCHER, ctx -> new StalkerRenderer<com.backroomsmod.entity.CeilingWatcherEntity>(
                 ctx, "ceiling_watcher", 0.8f, 1.15f) {
@@ -104,6 +106,8 @@ public class BackroomsClient implements ClientModInitializer {
 
         ClientPlayNetworking.registerGlobalReceiver(SanityPayload.ID,
                 (payload, context) -> SanityHud.sanity = payload.sanity());
+        ClientPlayNetworking.registerGlobalReceiver(com.backroomsmod.item.WalkieTalkie.Payload.ID,
+                (payload, context) -> Bodycam.radio(payload.roster()));
         ClientPlayNetworking.registerGlobalReceiver(com.backroomsmod.item.Locator.Payload.ID,
                 (payload, context) -> Bodycam.locatorPing(payload));
         ClientPlayNetworking.registerGlobalReceiver(Jumpscares.Payload.ID,
@@ -193,6 +197,47 @@ public class BackroomsClient implements ClientModInitializer {
 
         @Override
         public Identifier getTexture(com.backroomsmod.entity.WandererMimicEntity entity) {
+            return TEXTURE;
+        }
+    }
+
+    /**
+     * Under the carpet it's just a moving lump of carpet; when it surfaces it's a low, mangy
+     * hound-shaped thing.
+     */
+    static class CarpetCrawlerRenderer extends MobEntityRenderer<com.backroomsmod.entity.CarpetCrawlerEntity,
+            PigEntityModel<com.backroomsmod.entity.CarpetCrawlerEntity>> {
+        private static final Identifier TEXTURE = BackroomsMod.id("textures/entity/carpet_crawler.png");
+        private final net.minecraft.client.render.block.BlockRenderManager blocks;
+
+        CarpetCrawlerRenderer(EntityRendererFactory.Context ctx) {
+            super(ctx, new PigEntityModel<>(ctx.getPart(HOUND_LAYER)), 0.4f);
+            this.blocks = ctx.getBlockRenderManager();
+        }
+
+        @Override
+        public void render(com.backroomsmod.entity.CarpetCrawlerEntity e, float yaw, float td, MatrixStack m,
+                           net.minecraft.client.render.VertexConsumerProvider vcp, int light) {
+            if (!e.isBurrowed()) {
+                super.render(e, yaw, td, m, vcp, light);
+                return;
+            }
+            float t = e.age + td;
+            m.push();
+            m.translate(-0.45, 0.0, -0.45);
+            m.scale(0.9f, 0.18f + 0.06f * net.minecraft.util.math.MathHelper.sin(t * 0.4f), 0.9f); // a breathing lump
+            blocks.renderBlockAsEntity(com.backroomsmod.block.ModBlocks.MOIST_CARPET.getDefaultState(), m, vcp, light,
+                    net.minecraft.client.render.OverlayTexture.DEFAULT_UV);
+            m.pop();
+        }
+
+        @Override
+        protected void scale(com.backroomsmod.entity.CarpetCrawlerEntity e, MatrixStack m, float td) {
+            m.scale(0.9f, 0.7f, 1.4f);
+        }
+
+        @Override
+        public Identifier getTexture(com.backroomsmod.entity.CarpetCrawlerEntity e) {
             return TEXTURE;
         }
     }

@@ -813,3 +813,27 @@ save(sprite([
     {"k": (20, 20, 22, 255), "m": (66, 70, 76, 255), "g": (20, 60, 30, 255), "G": (110, 255, 140, 255),
      "r": (220, 50, 50, 255), "b": (90, 150, 255, 255), "y": (230, 180, 40, 255)}),
     "textures/item/trc_locator.png")
+
+
+# ================================ v0.8: next-up entities & items ================================
+fl = biped_skin((10, 10, 16), (14, 14, 22), 5)        # Flicker: an inky silhouette with a pale smear of a face
+fl[10:13, 9:15, :3] = (40, 40, 50)
+fle = np.zeros((64, 64, 4)); fle[11, 9] = fle[11, 14] = (240, 240, 210, 255); fle[13, 10:14] = (140, 140, 120, 200)
+save(fl, "textures/entity/flicker.png"); save(fle, "textures/entity/flicker_eyes.png")
+
+cc2 = np.zeros((32, 64, 4), float)                    # Carpet Crawler (quadruped layout): carpet-coloured, bald patches, teeth
+cc2[..., :3] = np.array((130, 108, 62)) + rng.normal(0, 12, (32, 64, 1))
+cc2[..., 3] = 255
+for _ in range(30):
+    y, x = rng.integers(0, 32), rng.integers(0, 64)
+    cc2[y, x, :3] = (190, 150, 140)
+cc2[11, 9:11, :3] = cc2[11, 13:15, :3] = (20, 20, 10)
+cc2[14, 8:16, :3] = (230, 225, 210)
+save(cc2, "textures/entity/carpet_crawler.png")
+
+save(sprite([
+    "................", "..........k.....", "..........k.....", ".........kk.....", "......kkkkkk....",
+    ".....kmmmmmmk...", ".....kmggggmk...", ".....kmgGGgmk...", ".....kmggggmk...", ".....kmmmmmmk...",
+    ".....kmbmbmmk...", ".....kmmbmbmk...", ".....kmbmbmmk...", ".....kmmmmmmk...", "......kkkkkk....", "................"],
+    {"k": (20, 20, 22, 255), "m": (60, 64, 50, 255), "g": (30, 60, 30, 255), "G": (120, 255, 120, 255), "b": (120, 120, 110, 255)}),
+    "textures/item/walkie_talkie.png")

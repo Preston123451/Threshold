@@ -44,6 +44,9 @@ public class ThresholdGameTests implements FabricGameTest {
                 case MALL -> new MallChunkGenerator(biome);
                 case SCHOOL -> new SchoolChunkGenerator(biome);
                 case END -> new ThresholdChunkGenerator(biome);
+                case OFFICE -> new OfficeChunkGenerator(biome);
+                case FACILITY -> new FacilityChunkGenerator(biome);
+                case DRAINED -> new DrainedChunkGenerator(biome);
             };
             for (int seed = 0; seed < 20; seed++) {
                 BlockPos spawn = level.findSpawn(Random.create(seed));
@@ -67,7 +70,9 @@ public class ThresholdGameTests implements FabricGameTest {
             if (level.next() == null && level != BackroomsLevel.END) throw new GameTestException("order must end at THE THRESHOLD");
             level = level.next();
         }
-        if (seen.size() != BackroomsLevel.values().length) throw new GameTestException("some levels are unreachable: " + seen);
+        if (seen.size() != BackroomsLevel.values().length - 1 || seen.contains(BackroomsLevel.DRAINED)) // Drained is the secret one
+            throw new GameTestException("main path should reach every level except the secret one: " + seen);
+        if (BackroomsLevel.DRAINED.next() != BackroomsLevel.RUN) throw new GameTestException("Drained must lead on to Level !");
         ctx.complete();
     }
 

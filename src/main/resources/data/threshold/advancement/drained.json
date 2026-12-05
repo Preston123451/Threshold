@@ -1,0 +1,22 @@
+{
+  "parent": "threshold:poolrooms",
+  "display": {
+    "icon": {
+      "id": "minecraft:iron_bars"
+    },
+    "title": "Down the Drain",
+    "description": "Find the secret level beneath the Grand Natatorium",
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "enter": {
+      "trigger": "minecraft:changed_dimension",
+      "conditions": {
+        "to": "threshold:drained"
+      }
+    }
+  }
+}

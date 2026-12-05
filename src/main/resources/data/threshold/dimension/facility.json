@@ -1,0 +1,7 @@
+{
+  "type": "threshold:facility",
+  "generator": {
+    "type": "threshold:facility",
+    "biome": "threshold:facility"
+  }
+}

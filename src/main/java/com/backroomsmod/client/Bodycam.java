@@ -60,7 +60,7 @@ public final class Bodycam {
         }
         threat = MathHelper.lerp(0.15f, threat, nearest);
         glitch = Math.max(0, glitch - 0.08f);
-        if (active(client) && client.world.random.nextFloat() < 0.004f + threat * 0.03f) glitch = 1f;
+        if (active(client) && client.world.random.nextFloat() < 0.0015f + threat * 0.012f) glitch = 1f;
     }
 
     public static void kick() {
@@ -143,11 +143,14 @@ public final class Bodycam {
         boolean finale = finale(client);
         if (ThresholdConfig.cameraStatic && !finale) {
             float sanityFactor = MathHelper.clamp((50f - SanityHud.sanity) / 50f, 0f, 1f);
-            float alpha = MathHelper.clamp(0.05f + threat * 0.35f + sanityFactor * 0.15f + glitch * 0.6f, 0f, 0.85f);
+            // Kept gentle on the eyes: faint, capped low, and scaled by the player's Static strength option.
+            float alpha = MathHelper.clamp(0.02f + threat * 0.10f + sanityFactor * 0.05f + glitch * 0.15f, 0f, 0.22f)
+                    * ThresholdConfig.staticStrength;
             RenderSystem.enableBlend();
             ctx.setShaderColor(1f, 1f, 1f, alpha);
-            Identifier frame = STATIC[(int) ((ticks + client.world.random.nextInt(4)) % STATIC.length)];
-            int ox = client.world.random.nextInt(64), oy = client.world.random.nextInt(64);
+            long step = ticks / 3; // change the noise pattern every 3 ticks, not every frame (much less flicker)
+            Identifier frame = STATIC[(int) (step % STATIC.length)];
+            int ox = (int) ((step * 37) % 64), oy = (int) ((step * 53) % 64);
             ctx.drawTexture(frame, 0, 0, w, h, ox, oy, 128, 128, 128, 128);
             ctx.setShaderColor(1f, 1f, 1f, 1f);
             RenderSystem.disableBlend();
@@ -157,7 +160,7 @@ public final class Bodycam {
             for (int y = 0; y < h; y += 3) ctx.fill(0, y, w, y + 1, 0x14000000);
             if (glitch > 0.5f) { // tracking error bar
                 int barY = (int) ((ticks * 7) % Math.max(1, h));
-                ctx.fill(0, barY, w, barY + 6, 0x55FFFFFF);
+                ctx.fill(0, barY, w, barY + 6, 0x1AFFFFFF);
             }
         }
         renderLocator(ctx, client, w, h);

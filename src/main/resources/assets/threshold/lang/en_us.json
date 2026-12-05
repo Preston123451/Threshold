@@ -315,5 +315,9 @@
   "tape.threshold.10.2": "It sounded like my manager.",
   "tape.threshold.11.0": "If you made it this far: don't stop in the Poolrooms. It's beautiful there. That's the trap.",
   "tape.threshold.11.1": "Run when the lights go red. Don't look back. The thing behind you is fast but it hates the light at the end.",
-  "tape.threshold.11.2": "See you on the other side of the Threshold. I'll be the one who isn't smiling."
+  "tape.threshold.11.2": "See you on the other side of the Threshold. I'll be the one who isn't smiling.",
+  "options.threshold.static_strength": "Static strength",
+  "options.threshold.static_strength.low": "Low",
+  "options.threshold.static_strength.normal": "Normal",
+  "options.threshold.static_strength.strong": "Strong"
 }

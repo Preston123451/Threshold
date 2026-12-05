@@ -11,6 +11,19 @@ import java.util.function.Supplier;
 
 /** In-game THRESHOLD options (press O, or Mod Menu -> THRESHOLD -> Config). */
 public class ThresholdSettingsScreen extends Screen {
+    private static final float[] STATIC_LEVELS = {0.3f, 0.6f, 1.0f};
+    private static final String[] STATIC_NAMES = {"low", "normal", "strong"};
+
+    private static int staticIndex() {
+        for (int i = 0; i < STATIC_LEVELS.length; i++) if (ThresholdConfig.staticStrength <= STATIC_LEVELS[i] + 0.01f) return i;
+        return STATIC_LEVELS.length - 1;
+    }
+
+    private static Text strengthLabel() {
+        return Text.translatable("options.threshold.static_strength").append(": ")
+                .append(Text.translatable("options.threshold.static_strength." + STATIC_NAMES[staticIndex()]));
+    }
+
     private static final float[] SHAKE_LEVELS = {0f, 0.5f, 1f, 2f};
     private static final String[] SHAKE_NAMES = {"off", "low", "normal", "high"};
     private final Screen parent;
@@ -26,6 +39,11 @@ public class ThresholdSettingsScreen extends Screen {
         toggle(x, y, "bodycam", () -> ThresholdConfig.bodycam, v -> ThresholdConfig.bodycam = v);
         toggle(x, y += 24, "filter", () -> ThresholdConfig.filter, v -> ThresholdConfig.filter = v);
         toggle(x, y += 24, "static", () -> ThresholdConfig.cameraStatic, v -> ThresholdConfig.cameraStatic = v);
+        addDrawableChild(ButtonWidget.builder(strengthLabel(), b -> {
+            ThresholdConfig.staticStrength = STATIC_LEVELS[(staticIndex() + 1) % STATIC_LEVELS.length];
+            ThresholdConfig.save();
+            b.setMessage(strengthLabel());
+        }).dimensions(x, y += 24, 200, 20).build());
         toggle(x, y += 24, "fog", () -> ThresholdConfig.customFog, v -> ThresholdConfig.customFog = v);
         toggle(x, y += 24, "jumpscares", () -> ThresholdConfig.jumpscares, v -> ThresholdConfig.jumpscares = v);
         addDrawableChild(ButtonWidget.builder(shakeLabel(), b -> {

@@ -8,6 +8,11 @@
 > a flashlight and a pager. Get footage. Get out. Get paid.
 > TRC is not responsible for what follows you home.
 
+## Screenshots
+
+![THE THRESHOLD — the causeway, the plaza and the Door at sunset](docs/the-threshold.jpg)
+*THE THRESHOLD: the final level. Walk the causeway, climb to the Door, escape.*
+
 ## How it plays
 
 1. **Join a world** — you're issued a TRC kit: Field Briefing, Deployment Pager, flashlight, batteries, Almond Water and a Supply Terminal.

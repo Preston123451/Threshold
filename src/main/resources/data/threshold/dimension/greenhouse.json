@@ -1,0 +1,7 @@
+{
+  "type": "threshold:greenhouse",
+  "generator": {
+    "type": "threshold:greenhouse",
+    "biome": "threshold:greenhouse"
+  }
+}

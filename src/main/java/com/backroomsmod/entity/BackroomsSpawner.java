@@ -25,7 +25,7 @@ public final class BackroomsSpawner {
     private static final int CHECK_INTERVAL = 100;
     private static final int SAFE_TICKS_AFTER_ARRIVAL = 20 * 45;
 
-    private enum Where { BEHIND, ANYWHERE, DARK, CEILING }
+    private enum Where { BEHIND, ANYWHERE, DARK, CEILING, WATER }
 
     private record Rule(EntityType<? extends MobEntity> type, Set<BackroomsLevel> levels, float chance,
                         Where where, double minDist, double maxDist, boolean hostile, float heightOffset) {}
@@ -33,13 +33,17 @@ public final class BackroomsSpawner {
     private static final BackroomsLevel L0 = BackroomsLevel.LEVEL0, L1 = BackroomsLevel.LEVEL1, L2 = BackroomsLevel.LEVEL2,
             POOL = BackroomsLevel.POOLROOMS, PARK = BackroomsLevel.PARKING, HOTEL = BackroomsLevel.HOTEL,
             MALL = BackroomsLevel.MALL, SCHOOL = BackroomsLevel.SCHOOL, OFFICE = BackroomsLevel.OFFICE,
-            FACILITY = BackroomsLevel.FACILITY, DRAINED = BackroomsLevel.DRAINED;
+            FACILITY = BackroomsLevel.FACILITY, DRAINED = BackroomsLevel.DRAINED,
+            SUBWAY = BackroomsLevel.SUBWAY, GREEN = BackroomsLevel.GREENHOUSE;
 
     private static List<Rule> rules() {
         return List.of(
-                new Rule(ModEntities.STALKER, EnumSet.of(L0, L1, L2, PARK, HOTEL, MALL, SCHOOL, OFFICE, FACILITY), 0.15f, Where.BEHIND, 16, 32, true, 0),
+                new Rule(ModEntities.SWIMMER, EnumSet.of(POOL, SUBWAY), 0.12f, Where.WATER, 8, 24, true, 0),
+                new Rule(ModEntities.BELLHOP, EnumSet.of(HOTEL), 0.08f, Where.ANYWHERE, 16, 28, true, 0),
+                new Rule(ModEntities.LIVING_MANNEQUIN, EnumSet.of(MALL, OFFICE), 0.10f, Where.BEHIND, 14, 26, true, 0),
+                new Rule(ModEntities.STALKER, EnumSet.of(L0, L1, L2, PARK, HOTEL, MALL, SCHOOL, OFFICE, FACILITY, SUBWAY), 0.15f, Where.BEHIND, 16, 32, true, 0),
                 new Rule(ModEntities.SMILER, EnumSet.of(L0, L1, L2, PARK, HOTEL, MALL, SCHOOL, OFFICE, DRAINED), 0.35f, Where.DARK, 12, 22, true, 1.2f),
-                new Rule(ModEntities.HOUND, EnumSet.of(L1, L2, PARK, SCHOOL), 0.10f, Where.ANYWHERE, 20, 36, true, 0),
+                new Rule(ModEntities.HOUND, EnumSet.of(L1, L2, PARK, SCHOOL, SUBWAY), 0.10f, Where.ANYWHERE, 20, 36, true, 0),
                 new Rule(ModEntities.LURKER, EnumSet.of(L0, L1, L2, PARK, HOTEL, MALL, SCHOOL, OFFICE, FACILITY, DRAINED), 0.06f, Where.BEHIND, 20, 30, true, 0),
                 new Rule(ModEntities.PARTY_GUEST, EnumSet.of(L0, HOTEL, MALL), 0.06f, Where.ANYWHERE, 16, 28, true, 0),
                 new Rule(ModEntities.WANDERER, EnumSet.of(POOL, HOTEL, L1), 0.06f, Where.ANYWHERE, 12, 24, false, 0),
@@ -47,8 +51,8 @@ public final class BackroomsSpawner {
                 new Rule(ModEntities.CEILING_WATCHER, EnumSet.of(L0, HOTEL, MALL, SCHOOL, OFFICE), 0.06f, Where.CEILING, 10, 24, true, 0),
                 new Rule(ModEntities.CARPET_CRAWLER, EnumSet.of(L0, HOTEL, OFFICE), 0.07f, Where.ANYWHERE, 12, 24, true, 0),
                 new Rule(ModEntities.FLICKER, EnumSet.of(L0, L1, HOTEL, OFFICE, SCHOOL, FACILITY), 0.04f, Where.CEILING, 10, 24, true, 0),
-                new Rule(ModEntities.CAMERA_MAN, EnumSet.of(L0, L1, PARK, MALL, SCHOOL, OFFICE, FACILITY, DRAINED), 0.04f, Where.BEHIND, 18, 28, true, 0),
-                new Rule(ModEntities.FACELING, EnumSet.of(L1, PARK, MALL, SCHOOL, FACILITY), 0.08f, Where.ANYWHERE, 14, 28, true, 0),
+                new Rule(ModEntities.CAMERA_MAN, EnumSet.of(L0, L1, PARK, MALL, SCHOOL, OFFICE, FACILITY, DRAINED, GREEN), 0.04f, Where.BEHIND, 18, 28, true, 0),
+                new Rule(ModEntities.FACELING, EnumSet.of(L1, PARK, MALL, SCHOOL, FACILITY, GREEN), 0.08f, Where.ANYWHERE, 14, 28, true, 0),
                 new Rule(ModEntities.WANDERER_MIMIC, EnumSet.of(POOL, HOTEL, L1), 0.03f, Where.ANYWHERE, 12, 24, true, 0));
     }
 
@@ -93,12 +97,17 @@ public final class BackroomsSpawner {
                 Vec3d dir = new Vec3d(x - player.getX(), 0, z - player.getZ()).normalize();
                 if (dir.dotProduct(flatLook) > -0.2) continue;
             }
-            if (!level.isWalkable(x, z)) continue;
             BlockPos pos = new BlockPos(x, level.spawnY, z);
+            if (rule.where == Where.WATER) { // in the water, below the surface
+                BlockPos.Mutable w = new BlockPos.Mutable(x, level.spawnY + 1, z);
+                while (w.getY() > 1 && !world.getBlockState(w).isOf(net.minecraft.block.Blocks.WATER)) w.move(0, -1, 0);
+                if (!world.getBlockState(w).isOf(net.minecraft.block.Blocks.WATER)) continue;
+                pos = w.toImmutable();
+            } else if (!level.isWalkable(x, z)) continue;
             if (rule.where == Where.DARK && world.getLightLevel(LightType.BLOCK, pos.up()) >= 4) continue;
             MobEntity mob = rule.type.create(world);
             if (mob == null) return;
-            double y = level.spawnY + rule.heightOffset;
+            double y = rule.where == Where.WATER ? pos.getY() : level.spawnY + rule.heightOffset;
             if (rule.where == Where.CEILING) { // hang from the first ceiling above the floor
                 BlockPos.Mutable up = pos.mutableCopy();
                 while (up.getY() < level.spawnY + 12 && world.getBlockState(up).isAir()) up.move(0, 1, 0);

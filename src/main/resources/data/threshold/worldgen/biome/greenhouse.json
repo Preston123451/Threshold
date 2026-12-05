@@ -1,0 +1,30 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.8,
+  "downfall": 0.4,
+  "effects": {
+    "fog_color": 13032883,
+    "sky_color": 8960240,
+    "water_color": 4171976,
+    "water_fog_color": 4171976,
+    "ambient_sound": "threshold:ambient.greenhouse.loop",
+    "mood_sound": {
+      "sound": "threshold:ambient.level0.mood",
+      "tick_delay": 3000,
+      "block_search_extent": 8,
+      "offset": 2.0
+    },
+    "particle": {
+      "options": {
+        "type": "minecraft:spore_blossom_air"
+      },
+      "probability": 0.004
+    },
+    "grass_color": 7057482,
+    "foliage_color": 6201408
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": []
+}

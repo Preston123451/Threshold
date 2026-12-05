@@ -21,12 +21,14 @@ public enum BackroomsLevel {
     OFFICE("office", OfficeChunkGenerator.FLOOR_Y + 1, OfficeChunkGenerator::isWalkable, 0.30f, 0.31f, 0.28f, 3f, 40f),
     FACILITY("facility", FacilityChunkGenerator.FLOOR_Y + 1, FacilityChunkGenerator::isWalkable, 0.80f, 0.82f, 0.84f, 6f, 60f),
     DRAINED("drained", PoolroomsChunkGenerator.FLOOR_Y + 1, DrainedChunkGenerator::isWalkable, 0.50f, 0.58f, 0.62f, 4f, 48f),
+    SUBWAY("subway", SubwayChunkGenerator.PLATFORM_Y + 1, SubwayChunkGenerator::isWalkable, 0.22f, 0.24f, 0.22f, 4f, 44f),
+    GREENHOUSE("greenhouse", GreenhouseChunkGenerator.FLOOR_Y + 1, GreenhouseChunkGenerator::isWalkable, 0.78f, 0.86f, 0.70f, 10f, 110f),
     MALL("mall", MallChunkGenerator.FLOOR_Y + 1, MallChunkGenerator::isWalkable, 0.20f, 0.18f, 0.16f, 4f, 56f),
     SCHOOL("school", SchoolChunkGenerator.FLOOR_Y + 1, SchoolChunkGenerator::isWalkable, 0.16f, 0.22f, 0.40f, 8f, 90f),
     END("the_threshold", ThresholdChunkGenerator.SURFACE_Y + 1, ThresholdChunkGenerator::isWalkable, 0.98f, 0.66f, 0.56f, 70f, 420f);
 
     /** The order you descend through the Backrooms. Level ! leads to THE THRESHOLD, the way out. */
-    private static final BackroomsLevel[] ORDER = {LEVEL0, LEVEL1, LEVEL2, PARKING, HOTEL, OFFICE, MALL, SCHOOL, FACILITY, POOLROOMS, RUN, END};
+    private static final BackroomsLevel[] ORDER = {LEVEL0, LEVEL1, LEVEL2, PARKING, SUBWAY, HOTEL, OFFICE, MALL, SCHOOL, GREENHOUSE, FACILITY, POOLROOMS, RUN, END};
 
     /** The next level down, or null if this is the last one (the exit). */
     @Nullable

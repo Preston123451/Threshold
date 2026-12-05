@@ -37,12 +37,14 @@ You descend through the levels in order. Every level has its own landmark rooms.
 | **1** | The Warehouse | Cold concrete. Storage aisles, container yards, puddles. |
 | **2** | Pipe Tunnels | Cramped and hot. Steam vents, holes in the floor, towering boiler rooms. |
 | **3** | Parking Deep | An endless garage. Abandoned cars, stairwells to nowhere, collapsed ceilings. |
-| **4** | Hotel Vacancy | Red-and-gold corridors, dark rooms, a grand lobby. Not every door leads to a room. |
-| **5** | Static Office | An endless open-plan office. Cubicles, CRT monitors, glass conference rooms. |
-| **6** | Closing Time | A dead two-storey mall. Escalators, fountains, skylights, mannequins in the windows. |
-| **7** | Blue Hour | A school at dusk. Lockers, chalkboards, courtyards under a deep blue sky. |
-| **8** | Research Facility | TRC's own abandoned site. Labs, servers, archives — and containment cells that aren't empty. |
-| **9** | The Poolrooms | White tile, vaulted tunnels, pillar pools, skylights — and the Grand Natatorium. Nothing hunts you here. |
+| **4** | Last Train | A flooded subway station. Vaulted tile halls, rails under still water, abandoned trains with their lights on. |
+| **5** | Hotel Vacancy | Red-and-gold corridors, dark rooms, a grand lobby. Not every door leads to a room. |
+| **6** | Static Office | An endless open-plan office. Cubicles, CRT monitors, glass conference rooms. |
+| **7** | Closing Time | A dead two-storey mall. Escalators, fountains, skylights, mannequins in the windows. |
+| **8** | Blue Hour | A school at dusk. Lockers, chalkboards, courtyards under a deep blue sky. |
+| **9** | Overgrowth | An endless greenhouse under real sunlight. Glass roofs, glowing berry vines, canals with lily pads. |
+| **10** | Research Facility | TRC's own abandoned site. Labs, servers, archives — and containment cells that aren't empty. |
+| **11** | The Poolrooms | White tile, vaulted tunnels, pillar pools, skylights — and the Grand Natatorium. Nothing hunts you here. |
 | **!** | Run | One long red corridor. Something is chasing you. |
 | **?** | ??? | Some say there's something under the Grand Natatorium. |
 | **∞** | THE THRESHOLD | A causeway across a sunset sea, under colossal arches. At the end, the Door. |
@@ -64,6 +66,11 @@ Every way down takes you one level deeper: **Exit Doors** (watch out for Door Mi
 - **Faceling** — harmless, unless you shine a light in its face.
 - **Carpet Crawler** — the carpet ripples. Keep moving.
 - **Flicker** — the lights die as it gets closer. Pin it in your flashlight beam.
+- **Swimmer** — lies on the bottom of the pools. Don't swim.
+- **Bellhop** — "Your room is ready." Tip him.
+- **Living Mannequin** — the mall's mannequins, closer every time you look back.
+
+Expect the unexpected: **anomalies** strike at random — knocking from inside the walls, rooms that rearrange around you, lost time — and every so often a door doesn't lead where it should.
 - **Mimics** — a player who isn't, a crate that bites, a door that lies, a Wanderer with the wrong eyes. Learn their tells.
 
 ## Sanity

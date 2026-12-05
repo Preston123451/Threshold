@@ -1,0 +1,22 @@
+{
+  "parent": "threshold:school",
+  "display": {
+    "icon": {
+      "id": "minecraft:flowering_azalea"
+    },
+    "title": "Overgrowth",
+    "description": "Reach Level 9: the endless greenhouse",
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "enter": {
+      "trigger": "minecraft:changed_dimension",
+      "conditions": {
+        "to": "threshold:greenhouse"
+      }
+    }
+  }
+}

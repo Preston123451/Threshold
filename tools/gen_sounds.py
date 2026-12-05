@@ -319,3 +319,27 @@ for at, p in ((0.8, 700), (3.3, 820), (5.9, 640), (8.1, 760)):
     d = drip(at, p)
     drips += d + np.roll(d, int(0.3 * SR)) * 0.4 + np.roll(d, int(0.6 * SR)) * 0.15
 write("drained_loop", wind * 0.6 + drips * 0.5, peak=0.35)
+
+# ---------------- v0.9 level ambience ----------------
+L = 10.0
+t = t_axis(L)
+# Last Train: a distant train passing under everything, dripping, tunnel wind
+train = np.zeros(len(t))
+a0, a1 = int(2.0 * SR), int(8.0 * SR)
+tt = t[a0:a1]
+train[a0:a1] = (lowpass(rng.normal(0, 1, a1 - a0), 40) * 1.4 + np.sin(2 * np.pi * 45 * tt) * 0.6) * np.sin(np.linspace(0, np.pi, a1 - a0)) ** 2
+clack = np.zeros(len(t))
+for at in np.arange(2.5, 7.6, 0.45):
+    a = int(at * SR)
+    clack[a:a + 600] += rng.normal(0, 1, 600) * np.exp(-np.arange(600) / 120) * 0.3
+drips = sum(drip(at, p) for at, p in ((0.6, 900), (4.4, 760), (9.1, 840)))
+write("subway_loop", train + clack + drips * 0.4 + loopable_noise(200) * 0.2, peak=0.4)
+# Overgrowth: birdsong-like chirps, rustling leaves, a gentle irrigation trickle
+chirps = np.zeros(len(t))
+for at in (0.9, 1.1, 3.7, 3.85, 4.0, 6.6, 8.2, 8.35):
+    a = int(at * SR)
+    tc = t_axis(0.09)
+    chirps[a:a + len(tc)] += np.sin(2 * np.pi * (3200 + 1800 * tc / tc[-1]) * tc) * np.sin(np.linspace(0, np.pi, len(tc))) * 0.25
+rustle = (rng.normal(0, 1, len(t)) - loopable_noise(4)) * 0.08 * (0.6 + 0.4 * np.sin(2 * np.pi * 0.3 * t))
+trickle = lowpass(rng.normal(0, 1, len(t)), 3) * 0.06
+write("greenhouse_loop", chirps + rustle + trickle + loopable_noise(150) * 0.2, peak=0.35)

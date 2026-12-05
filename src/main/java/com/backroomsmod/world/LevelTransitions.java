@@ -109,8 +109,20 @@ public final class LevelTransitions {
             return;
         }
         BackroomsLevel to = from.next();
-        if (to == null) escape(player); // the last door
-        else arrive(player, to);
+        if (to == null) {
+            escape(player); // the last door
+            return;
+        }
+        // Unpredictable: now and then a door doesn't lead where it should.
+        if (from != BackroomsLevel.RUN && player.getRandom().nextFloat() < 0.07f) {
+            BackroomsLevel[] all = BackroomsLevel.values();
+            BackroomsLevel wrong;
+            do wrong = all[player.getRandom().nextInt(all.length)];
+            while (wrong == from || wrong == BackroomsLevel.END || wrong == BackroomsLevel.RUN || wrong == BackroomsLevel.DRAINED);
+            send(player, wrong, "message.threshold.wrong_door");
+            return;
+        }
+        arrive(player, to);
     }
 
     // --- ticking -----------------------------------------------------------------------------

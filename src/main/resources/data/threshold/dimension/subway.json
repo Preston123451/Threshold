@@ -1,0 +1,7 @@
+{
+  "type": "threshold:subway",
+  "generator": {
+    "type": "threshold:subway",
+    "biome": "threshold:subway"
+  }
+}

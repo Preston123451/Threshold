@@ -44,6 +44,14 @@ public final class Ambience {
                     world.addParticle(ParticleTypes.SMOKE, p.getX() + r.nextGaussian() * 6, 4.5, p.getZ() + r.nextGaussian() * 6, 0, 0.01, 0);
                 }
             }
+            case GREENHOUSE -> {
+                if (r.nextInt(2) == 0) world.addParticle(ParticleTypes.SPORE_BLOSSOM_AIR, p.getX() + r.nextGaussian() * 8,
+                        p.getY() + r.nextDouble() * 6, p.getZ() + r.nextGaussian() * 8, 0, 0, 0);
+            }
+            case SUBWAY -> {
+                if (r.nextInt(5) == 0) world.addParticle(ParticleTypes.DRIPPING_WATER, p.getX() + r.nextGaussian() * 6, p.getY() + 7,
+                        p.getZ() + r.nextGaussian() * 6, 0, 0, 0);
+            }
             default -> {}
         }
     }

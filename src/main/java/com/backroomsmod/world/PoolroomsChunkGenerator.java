@@ -178,6 +178,7 @@ public class PoolroomsChunkGenerator extends BackroomsChunkGenerator {
             case PILLAR_POOL -> pillarPool(cx, cz, i, y, k);
             case TERRACE -> terrace(cx, cz, i, y, k);
             case SUNKEN -> {
+                if (y == 1 && sunkenPool(cx, cz, i, k) && (i + k) % 3 == 0) yield LIGHT;
                 if (y <= FLOOR_Y) yield sunkenPool(cx, cz, i, k) && y >= 2 ? WATER : TILE;
                 yield AIR;
             }
@@ -195,6 +196,7 @@ public class PoolroomsChunkGenerator extends BackroomsChunkGenerator {
             }
         }
         boolean edge = i == 0 || i == 12 || k == 0 || k == 12;
+        if (y == 1 && !edge && i % 3 == 1 && k % 3 == 1) return LIGHT; // glowing pool floor
         if (y <= 1) return TILE;
         if (y <= FLOOR_Y) return edge ? TILE : WATER;
         return AIR;
@@ -283,6 +285,7 @@ public class PoolroomsChunkGenerator extends BackroomsChunkGenerator {
 
         boolean pool = i >= 8 && i <= 36 && k >= 8 && k <= 36;
         if (pool) {
+            if (y == 1 && i % 4 == 2 && k % 4 == 2) return LIGHT; // the natatorium's floor lights
             if (y <= 1) return TILE;
             if (y <= FLOOR_Y) return WATER;
             if (y == FLOOR_Y + 1) { // beach balls floating on the surface

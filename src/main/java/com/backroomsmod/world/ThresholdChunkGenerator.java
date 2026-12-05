@@ -63,6 +63,10 @@ public class ThresholdChunkGenerator extends BackroomsChunkGenerator {
         if ((s = arch(x, y, z)) != null) return s;
         if ((s = monolith(x, y, z)) != null) return s;
         if ((s = floatingCube(x, y, z)) != null) return s;
+        if ((s = relic(x, y, z)) != null) return s;
+        if ((s = glassPanel(x, y, z)) != null) return s;
+        if ((s = lightPillar(x, y, z)) != null) return s;
+        if (y == SEA_TOP && isBuoy(x, z)) return Blocks.SEA_LANTERN.getDefaultState(); // glowing buoys on the water
         // the sea: white tile under a shallow, glassy turquoise layer
         if (y < SEA_FLOOR) return TILE;
         if (y == SEA_FLOOR) return Math.floorMod(x, 8) == 0 && Math.floorMod(z, 8) == 0 ? LIGHT : TILE;
@@ -124,6 +128,103 @@ public class ThresholdChunkGenerator extends BackroomsChunkGenerator {
         if (Math.abs(z0) < 12 + size && x0 > -30 && x0 < PLAZA_X + 40) return null;
         if (x < x0 || x >= x0 + size || z < z0 || z >= z0 + size || y < y0 || y >= Math.min(63, y0 + size)) return null;
         return y == y0 + size / 2 ? LIGHT : QUARTZ;
+    }
+
+    private static boolean nearPath(double x, double z) {
+        return Math.abs(z) < 16 && x > -40 && x < PLAZA_X + 40;
+    }
+
+    private static boolean isBuoy(int x, int z) {
+        if (Math.floorMod(x, 16) != 8 || Math.floorMod(z, 16) != 8 || nearPath(x, z)) return false;
+        return r(Math.floorDiv(x, 16), Math.floorDiv(z, 16), 30) < 0.12;
+    }
+
+    /** Thin panes of tinted glass hanging in the sky, catching the sunset. */
+    private static BlockState glassPanel(int x, int y, int z) {
+        int gx = Math.floorDiv(x, 32), gz = Math.floorDiv(z, 32);
+        if (r(gx, gz, 31) >= 0.15) return null;
+        int px = gx * 32 + 8 + (int) (r(gx, gz, 32) * 16), pz = gz * 32 + 8 + (int) (r(gx, gz, 33) * 16);
+        int py = 30 + (int) (r(gx, gz, 34) * 22);
+        if (nearPath(px, pz)) return null;
+        boolean alongX = r(gx, gz, 35) < 0.5;
+        int along = alongX ? x - px : z - pz, across = alongX ? z - pz : x - px;
+        if (across != 0 || along < 0 || along > 4 || y < py || y > py + 4) return null;
+        return new BlockState[]{Blocks.PINK_STAINED_GLASS.getDefaultState(), Blocks.LIGHT_BLUE_STAINED_GLASS.getDefaultState(),
+                Blocks.WHITE_STAINED_GLASS.getDefaultState(), Blocks.ORANGE_STAINED_GLASS.getDefaultState()}[(int) (r(gx, gz, 36) * 4)];
+    }
+
+    /** Columns of light rising straight out of the sea. */
+    private static BlockState lightPillar(int x, int y, int z) {
+        int gx = Math.floorDiv(x, 28), gz = Math.floorDiv(z, 28);
+        if (r(gx, gz, 40) >= 0.1) return null;
+        int px = gx * 28 + 14, pz = gz * 28 + 14;
+        if (x != px || z != pz || nearPath(px, pz) || y <= SEA_TOP || y > SEA_TOP + 9) return null;
+        return Blocks.END_ROD.getDefaultState();
+    }
+
+    /**
+     * Super rare: pieces of the Poolrooms that drifted all the way out here. A lifeguard tower,
+     * a lone pool ladder, a broken slide, a tile archway, sun loungers under an umbrella, beach balls.
+     */
+    private static BlockState relic(int x, int y, int z) {
+        int gx = Math.floorDiv(x, 96), gz = Math.floorDiv(z, 96);
+        if (r(gx, gz, 50) >= 0.06) return null;
+        int cx = gx * 96 + 20 + (int) (r(gx, gz, 51) * 56), cz = gz * 96 + 20 + (int) (r(gx, gz, 52) * 56);
+        if (Math.abs(cz) < 26 || (cx > LENGTH - 30 && cx < DOOR_X + 30 && Math.abs(cz) < 40)) return null;
+        int dx = x - cx, dz = z - cz;
+        if (Math.abs(dx) > 9 || Math.abs(dz) > 9) return null;
+        BlockState tile = TILE, white = Blocks.WHITE_CONCRETE.getDefaultState();
+        switch ((int) (r(gx, gz, 53) * 6)) {
+            case 0 -> { // lifeguard tower on a little tile island
+                if (Math.abs(dx) <= 2 && Math.abs(dz) <= 2 && y >= SEA_FLOOR && y <= SEA_TOP + 1) return tile;
+                if (Math.abs(dx) == 1 && Math.abs(dz) == 1 && y > SEA_TOP + 1 && y <= SEA_TOP + 5) return white;
+                if (Math.abs(dx) <= 1 && Math.abs(dz) <= 1 && y == SEA_TOP + 6) return Blocks.BIRCH_PLANKS.getDefaultState();
+                if (dx == 0 && dz == 1 && y == SEA_TOP + 7) return Blocks.RED_CONCRETE.getDefaultState();
+                if (dx == 0 && dz == 0 && y == SEA_TOP + 7) return Blocks.BIRCH_SLAB.getDefaultState();
+            }
+            case 1 -> { // a lone pool ladder rising from the open sea
+                if (dx == 0 && dz == 0 && y >= SEA_FLOOR && y <= SEA_TOP + 1) return tile;
+                if (dx == 0 && dz == 1 && y >= SEA_FLOOR + 1 && y <= SEA_TOP + 1) {
+                    return Blocks.LADDER.getDefaultState().with(net.minecraft.block.LadderBlock.FACING, net.minecraft.util.math.Direction.SOUTH);
+                }
+            }
+            case 2 -> { // a broken piece of water slide, still on its pillar
+                if (dx == -6 && Math.abs(dz) <= 1 && y >= SEA_FLOOR && y <= SEA_TOP + 10) return tile;
+                int s = dx + 5;
+                if (s >= 0 && s <= 11 && dz >= 0 && dz <= 1 && y == SEA_TOP + 10 - s) {
+                    return ((s / 2) % 2 == 0 ? Blocks.BLUE_CONCRETE : Blocks.LIGHT_BLUE_CONCRETE).getDefaultState();
+                }
+                if (s >= 0 && s <= 11 && (dz == -1 || dz == 2) && y == SEA_TOP + 11 - s) return Blocks.LIGHT_BLUE_STAINED_GLASS.getDefaultState();
+            }
+            case 3 -> { // a Poolrooms archway standing in the water, keystone lit
+                if (Math.abs(dz) <= 1 && Math.abs(dx) <= 5 && y >= SEA_FLOOR && y <= SEA_TOP + 10) {
+                    int open = Math.abs(dx) <= 2 ? 4 + (int) (Math.sqrt(2.6 * 2.6 - dx * dx) * 1.3) : -1;
+                    if (y > SEA_TOP && y <= SEA_TOP + open) return null;
+                    if (dx == 0 && y == SEA_TOP + open + 1) return ModBlocks.POOL_LIGHT.getDefaultState();
+                    return tile;
+                }
+            }
+            case 4 -> { // sun loungers and an umbrella on a tile island
+                if (Math.abs(dx) <= 3 && Math.abs(dz) <= 2 && y >= SEA_FLOOR && y <= SEA_TOP + 1) return tile;
+                if ((dx == -2 || dx == 2) && dz >= -1 && dz <= 1 && y == SEA_TOP + 2) {
+                    return dz == -1 ? Blocks.WHITE_CONCRETE.getDefaultState() : Blocks.SMOOTH_QUARTZ_SLAB.getDefaultState();
+                }
+                if (dx == 0 && dz == 0 && y >= SEA_TOP + 2 && y <= SEA_TOP + 5) return Blocks.CHAIN.getDefaultState();
+                if (y == SEA_TOP + 6 && dx * dx + dz * dz <= 6) {
+                    return ((dx + dz) % 2 == 0 ? Blocks.ORANGE_WOOL : Blocks.WHITE_WOOL).getDefaultState();
+                }
+            }
+            default -> { // beach balls bobbing on the water
+                if (y == SEA_TOP + 1) {
+                    for (int b = 0; b < 5; b++) {
+                        int bx = (int) (r(gx, gz, 60 + b) * 13) - 6, bz = (int) (r(gx, gz, 70 + b) * 13) - 6;
+                        if (dx == bx && dz == bz) return new BlockState[]{Blocks.RED_CONCRETE.getDefaultState(),
+                                Blocks.YELLOW_CONCRETE.getDefaultState(), Blocks.BLUE_CONCRETE.getDefaultState()}[b % 3];
+                    }
+                }
+            }
+        }
+        return null;
     }
 
     /** The plaza, the grand staircase, the summit and the Door. */

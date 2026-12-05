@@ -64,6 +64,16 @@ public class BackroomsClient implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntities.WANDERER, WandererRenderer::new);
         EntityRendererRegistry.register(ModEntities.SEAT, EmptyEntityRenderer::new);
         EntityRendererRegistry.register(ModEntities.PLAYER_MIMIC, PlayerMimicRenderer::new);
+        EntityRendererRegistry.register(ModEntities.SWIMMER, ctx -> new StalkerRenderer<com.backroomsmod.entity.SwimmerEntity>(ctx, "swimmer", 0.9f, 1.2f) {
+            @Override
+            protected void scale(com.backroomsmod.entity.SwimmerEntity e, MatrixStack m, float td) {
+                super.scale(e, m, td);
+                m.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_X.rotationDegrees(-90f)); // lying flat, face up
+                m.translate(0, -0.6, -0.4);
+            }
+        });
+        EntityRendererRegistry.register(ModEntities.BELLHOP, ctx -> new StalkerRenderer<>(ctx, "bellhop", 0.95f, 1.0f));
+        EntityRendererRegistry.register(ModEntities.LIVING_MANNEQUIN, ctx -> new StalkerRenderer<>(ctx, "living_mannequin", 0.95f, 1.0f));
         EntityRendererRegistry.register(ModEntities.FLICKER, ctx -> new StalkerRenderer<>(ctx, "flicker", 0.8f, 1.1f));
         EntityRendererRegistry.register(ModEntities.CARPET_CRAWLER, CarpetCrawlerRenderer::new);
         EntityRendererRegistry.register(ModEntities.FACELING, ctx -> new StalkerRenderer<>(ctx, "faceling", 0.95f, 1.05f));

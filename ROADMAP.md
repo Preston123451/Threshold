@@ -140,6 +140,14 @@ Original designs inspired by the general look of popular Backrooms videos — no
 - [x] Secret level reached through the Grand Natatorium's drain
 - [ ] Multiplayer playtest
 
+## v0.9 — Unpredictable (added by request)
+- [x] Anomalies: knocking, rooms rearranging, lost time, gifts, doubles, watchers
+- [x] Wrong-turn doors (7% of exits lead somewhere else)
+- [x] New levels: Last Train (flooded subway), Overgrowth (sunlit greenhouse)
+- [x] New entities: Swimmer, Bellhop (tip him!), Living Mannequin
+- [x] Shader-friendly: glowing pool floors, buoys, floating stained glass, light pillars at THE THRESHOLD
+- [x] Super-rare Poolrooms relics adrift at THE THRESHOLD
+
 ## Later ideas
 - [ ] A "deep end" boss in Drained
 - [ ] Daily TRC bulletin with a rotating bonus contract

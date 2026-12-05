@@ -70,6 +70,9 @@ public final class ModItems {
     public static final Item FACELING_SPAWN_EGG = egg("faceling", ModEntities.FACELING, 0xd8d0c8, 0xd8d0c8);
     public static final Item CARPET_CRAWLER_SPAWN_EGG = egg("carpet_crawler", ModEntities.CARPET_CRAWLER, 0x8a7444, 0x3a2a1a);
     public static final Item FLICKER_SPAWN_EGG = egg("flicker", ModEntities.FLICKER, 0x0a0a10, 0xf0f0d0);
+    public static final Item SWIMMER_SPAWN_EGG = egg("swimmer", ModEntities.SWIMMER, 0xd8e0e8, 0x2a5a8a);
+    public static final Item BELLHOP_SPAWN_EGG = egg("bellhop", ModEntities.BELLHOP, 0x8a1010, 0xd8b040);
+    public static final Item LIVING_MANNEQUIN_SPAWN_EGG = egg("living_mannequin", ModEntities.LIVING_MANNEQUIN, 0xe8dcc8, 0xb8a888);
     public static final Item WANDERER_MIMIC_SPAWN_EGG = egg("wanderer_mimic", ModEntities.WANDERER_MIMIC, 0x5a4632, 0x8a1010);
 
     private static Item egg(String name, net.minecraft.entity.EntityType<? extends net.minecraft.entity.mob.MobEntity> type,
@@ -114,6 +117,9 @@ public final class ModItems {
                         entries.add(WALKIE_TALKIE);
                         entries.add(CARPET_CRAWLER_SPAWN_EGG);
                         entries.add(FLICKER_SPAWN_EGG);
+                        entries.add(SWIMMER_SPAWN_EGG);
+                        entries.add(BELLHOP_SPAWN_EGG);
+                        entries.add(LIVING_MANNEQUIN_SPAWN_EGG);
                         entries.add(ModBlocks.MIMIC_CRATE);
                         entries.add(ModBlocks.MIMIC_DOOR);
                         entries.add(ModBlocks.SUPPLY_CRATE);

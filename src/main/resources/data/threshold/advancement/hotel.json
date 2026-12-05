@@ -4,7 +4,7 @@
       "id": "threshold:hotel_carpet"
     },
     "title": "No Vacancy",
-    "description": "Reach Level 4: Hotel Vacancy",
+    "description": "Reach Level 5: Hotel Vacancy",
     "frame": "task",
     "show_toast": true,
     "announce_to_chat": true,
@@ -18,5 +18,5 @@
       }
     }
   },
-  "parent": "threshold:parking"
+  "parent": "threshold:subway"
 }

@@ -47,6 +47,8 @@ public class ThresholdGameTests implements FabricGameTest {
                 case OFFICE -> new OfficeChunkGenerator(biome);
                 case FACILITY -> new FacilityChunkGenerator(biome);
                 case DRAINED -> new DrainedChunkGenerator(biome);
+                case SUBWAY -> new SubwayChunkGenerator(biome);
+                case GREENHOUSE -> new GreenhouseChunkGenerator(biome);
             };
             for (int seed = 0; seed < 20; seed++) {
                 BlockPos spawn = level.findSpawn(Random.create(seed));

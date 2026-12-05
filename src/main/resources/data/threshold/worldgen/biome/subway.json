@@ -1,0 +1,22 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.8,
+  "downfall": 0.4,
+  "effects": {
+    "fog_color": 3685688,
+    "sky_color": 3685688,
+    "water_color": 4157040,
+    "water_fog_color": 4157040,
+    "ambient_sound": "threshold:ambient.subway.loop",
+    "mood_sound": {
+      "sound": "threshold:ambient.level0.mood",
+      "tick_delay": 3000,
+      "block_search_extent": 8,
+      "offset": 2.0
+    }
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": []
+}

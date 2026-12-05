@@ -17,6 +17,8 @@ public final class ModSounds {
     public static final SoundEvent OFFICE_LOOP = register("ambient.office.loop");
     public static final SoundEvent FACILITY_LOOP = register("ambient.facility.loop");
     public static final SoundEvent DRAINED_LOOP = register("ambient.drained.loop");
+    public static final SoundEvent SUBWAY_LOOP = register("ambient.subway.loop");
+    public static final SoundEvent GREENHOUSE_LOOP = register("ambient.greenhouse.loop");
     public static final SoundEvent LIGHT_FLICKER = register("block.fluorescent_light.flicker");
     public static final SoundEvent NOCLIP = register("event.noclip");
     public static final SoundEvent STALKER_ATTACK = register("entity.stalker.attack");

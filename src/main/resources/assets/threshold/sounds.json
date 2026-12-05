@@ -199,5 +199,23 @@
       }
     ],
     "subtitle": "subtitles.threshold.ambient.drained.loop"
+  },
+  "ambient.subway.loop": {
+    "sounds": [
+      {
+        "name": "threshold:subway_loop",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.threshold.ambient.subway.loop"
+  },
+  "ambient.greenhouse.loop": {
+    "sounds": [
+      {
+        "name": "threshold:greenhouse_loop",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.threshold.ambient.greenhouse.loop"
   }
 }

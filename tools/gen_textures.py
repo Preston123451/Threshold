@@ -837,3 +837,24 @@ save(sprite([
     ".....kmbmbmmk...", ".....kmmbmbmk...", ".....kmbmbmmk...", ".....kmmmmmmk...", "......kkkkkk....", "................"],
     {"k": (20, 20, 22, 255), "m": (60, 64, 50, 255), "g": (30, 60, 30, 255), "G": (120, 255, 120, 255), "b": (120, 120, 110, 255)}),
     "textures/item/walkie_talkie.png")
+
+
+# ================================ v0.9: swimmer, bellhop, mannequin ================================
+sw = biped_skin((214, 222, 226), (226, 232, 236), 5)   # Swimmer: waterlogged-pale, hollow eyes, hair like weed
+sw[0:8, 8:16, :3] = (40, 60, 50); sw[8:10, 8:16, :3] = (40, 60, 50)
+sw[10:13, 9:11, :3] = sw[10:13, 13:15, :3] = (20, 30, 34)
+swe = np.zeros((64, 64, 4)); swe[11, 9:11] = swe[11, 13:15] = (160, 230, 255, 255)
+save(sw, "textures/entity/swimmer.png"); save(swe, "textures/entity/swimmer_eyes.png")
+bh = biped_skin((150, 22, 26), (222, 196, 170), 4)     # Bellhop: red uniform, gold buttons, a too-wide smile
+bh[0:8, 8:16, :3] = (150, 22, 26)                       # little red cap
+bh[11, 9:11, :3] = bh[11, 13:15, :3] = (20, 20, 20)
+bh[14, 8:16, :3] = (30, 10, 10); bh[13, 8, :3] = bh[13, 15, :3] = (30, 10, 10)
+for y in (21, 24, 27):
+    bh[y, 22, :3] = (230, 190, 60)
+bhe = np.zeros((64, 64, 4))
+save(bh, "textures/entity/bellhop.png"); save(bhe, "textures/entity/bellhop_eyes.png")
+mq = biped_skin((232, 222, 204), (238, 228, 210), 3)   # Living Mannequin: smooth, blank, seams at the joints
+mq[16:32, :, :3] -= 6
+for y in (20, 26):
+    mq[y, :, :3] -= 25
+save(mq, "textures/entity/living_mannequin.png"); save(np.zeros((64, 64, 4)), "textures/entity/living_mannequin_eyes.png")

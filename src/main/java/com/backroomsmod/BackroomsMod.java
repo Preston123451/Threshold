@@ -38,6 +38,7 @@ public class BackroomsMod implements ModInitializer {
         ModWorldgen.init();
         com.backroomsmod.world.ThresholdRules.init();
         com.backroomsmod.world.Blackouts.init();
+        com.backroomsmod.world.Anomalies.init();
         com.backroomsmod.item.Locator.init();
         com.backroomsmod.item.WalkieTalkie.init();
         Noclip.init();

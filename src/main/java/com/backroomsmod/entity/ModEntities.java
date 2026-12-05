@@ -44,6 +44,13 @@ public final class ModEntities {
     public static final EntityType<FlickerEntity> FLICKER = register("flicker",
             EntityType.Builder.create(FlickerEntity::new, SpawnGroup.MONSTER).dimensions(0.6f, 2.1f).eyeHeight(1.9f));
 
+    public static final EntityType<SwimmerEntity> SWIMMER = register("swimmer",
+            EntityType.Builder.create(SwimmerEntity::new, SpawnGroup.MONSTER).dimensions(0.7f, 0.7f).eyeHeight(0.4f));
+    public static final EntityType<BellhopEntity> BELLHOP = register("bellhop",
+            EntityType.Builder.create(BellhopEntity::new, SpawnGroup.MONSTER).dimensions(0.6f, 1.95f).eyeHeight(1.7f));
+    public static final EntityType<LivingMannequinEntity> LIVING_MANNEQUIN = register("living_mannequin",
+            EntityType.Builder.create(LivingMannequinEntity::new, SpawnGroup.MONSTER).dimensions(0.6f, 1.95f).eyeHeight(1.7f));
+
     public static final EntityType<SeatEntity> SEAT = register("seat",
             EntityType.Builder.<SeatEntity>create(SeatEntity::new, SpawnGroup.MISC)
                     .dimensions(0.01f, 0.01f).disableSaving().disableSummon());
@@ -68,5 +75,8 @@ public final class ModEntities {
         FabricDefaultAttributeRegistry.register(FACELING, FacelingEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(CARPET_CRAWLER, CarpetCrawlerEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(FLICKER, FlickerEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(SWIMMER, SwimmerEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(BELLHOP, BellhopEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(LIVING_MANNEQUIN, LivingMannequinEntity.createMannequinAttributes());
     }
 }

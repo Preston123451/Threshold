@@ -1,0 +1,22 @@
+{
+  "parent": "threshold:parking",
+  "display": {
+    "icon": {
+      "id": "minecraft:rail"
+    },
+    "title": "Mind the Gap",
+    "description": "Reach Level 4: Last Train",
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "enter": {
+      "trigger": "minecraft:changed_dimension",
+      "conditions": {
+        "to": "threshold:subway"
+      }
+    }
+  }
+}

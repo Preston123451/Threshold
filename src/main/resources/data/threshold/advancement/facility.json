@@ -1,11 +1,11 @@
 {
-  "parent": "threshold:school",
+  "parent": "threshold:greenhouse",
   "display": {
     "icon": {
       "id": "minecraft:yellow_concrete"
     },
     "title": "Authorised Personnel",
-    "description": "Reach Level 8: the Research Facility",
+    "description": "Reach Level 10: the Research Facility",
     "frame": "task",
     "show_toast": true,
     "announce_to_chat": true,

@@ -3,7 +3,10 @@ package com.backroomsmod.world;
 import com.backroomsmod.block.ExitDoorBlock;
 import com.backroomsmod.block.ModBlocks;
 import com.mojang.serialization.MapCodec;
+import net.minecraft.block.AbstractFurnaceBlock;
 import net.minecraft.block.BlockState;
+import net.minecraft.block.LadderBlock;
+import net.minecraft.util.math.Direction;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.registry.entry.RegistryEntry;
@@ -72,7 +75,48 @@ public class Level2ChunkGenerator extends BackroomsChunkGenerator {
     }
 
     public static boolean isWalkable(int x, int z) {
-        return !isWall(x, z) && !isHole(x, z) && !isVent(x, z);
+        return boiler(x, z) == null && !isWall(x, z) && !isHole(x, z) && !isVent(x, z);
+    }
+
+    // --- landmark: the Boiler Room (33x33, ceiling 14 high) -----------------------------------
+    private static int[] boiler(int x, int z) {
+        int mx = Math.floorDiv(Math.floorDiv(x, CELL), 16), mz = Math.floorDiv(Math.floorDiv(z, CELL), 16);
+        if (r(mx, mz, 40) >= 0.28) return null;
+        int x0 = (mx * 16 + 2) * CELL, z0 = (mz * 16 + 2) * CELL;
+        if (x < x0 || x > x0 + 33 || z < z0 || z > z0 + 33) return null;
+        return new int[]{x0, z0};
+    }
+
+    private static BlockState boilerState(int i, int y, int k) {
+        BlockState pipe = ModBlocks.PIPE_WALL.getDefaultState(), air = Blocks.AIR.getDefaultState();
+        if (y == 0 || y == 15) return Blocks.BEDROCK.getDefaultState();
+        if (i == 0 || i == 33 || k == 0 || k == 33) {
+            boolean door = (i >= 15 && i <= 18 || k >= 15 && k <= 18) && (y == 2 || y == 3);
+            if (y == 1) return ModBlocks.METAL_GRATE.getDefaultState();
+            return door ? air : pipe;
+        }
+        int ii = i - 1, kk = k - 1; // 0..31
+        if (y == 14) return ii % 6 == 3 && kk % 6 == 3 ? ModBlocks.WARNING_LAMP.getDefaultState() : pipe;
+        if (y == 1) return (ii * 7 + kk * 3) % 23 == 0 ? ModBlocks.STEAM_VENT.getDefaultState() : ModBlocks.METAL_GRATE.getDefaultState();
+        // two great copper boilers with banding, domed tops and flue pipes to the ceiling
+        for (int[] c : new int[][]{{9, 16}, {22, 16}}) {
+            double d = Math.sqrt((ii - c[0]) * (ii - c[0]) + (kk - c[1]) * (kk - c[1]));
+            if (y <= 11 && d <= 4.2) return (y == 4 || y == 8 ? Blocks.WAXED_CUT_COPPER : Blocks.WAXED_COPPER_BLOCK).getDefaultState();
+            if (y == 12 && d <= 3.2) return Blocks.WAXED_COPPER_BLOCK.getDefaultState();
+            if (y >= 13 && d <= 1.0) return pipe;
+        }
+        if (y == 10 && (kk == 4 || kk == 27)) return pipe;                       // overhead pipe runs
+        if (kk == 0 && ii % 8 == 0 && y <= 13) return pipe;                      // risers on the wall
+        boolean ring = ii <= 1 || ii >= 30 || kk <= 1 || kk >= 30;
+        if (ring && y == 7) return ModBlocks.METAL_GRATE.getDefaultState();     // catwalk
+        if (ii == 2 && kk == 15 && y >= 2 && y <= 7) return Blocks.LADDER.getDefaultState().with(LadderBlock.FACING, Direction.EAST);
+        if (ii == 1 && kk == 15 && y >= 2 && y <= 6) return pipe;               // ladder backing
+        if (kk == 31 && ii >= 8 && ii <= 23) {                                   // a bank of roaring furnaces
+            if (y == 2) return Blocks.BLAST_FURNACE.getDefaultState().with(AbstractFurnaceBlock.FACING, Direction.NORTH)
+                    .with(AbstractFurnaceBlock.LIT, true);
+            if (y == 3) return pipe;
+        }
+        return air;
     }
 
     @Override
@@ -82,6 +126,8 @@ public class Level2ChunkGenerator extends BackroomsChunkGenerator {
 
     @Override
     protected BlockState stateAt(int x, int y, int z) {
+        int[] boiler = boiler(x, z);
+        if (boiler != null) return boilerState(x - boiler[0], y, z - boiler[1]);
         if (y == 0) return isHole(x, z) ? Blocks.AIR.getDefaultState() : Blocks.BEDROCK.getDefaultState();
         if (y == CEILING_Y + 1) return Blocks.BEDROCK.getDefaultState();
         if (y > CEILING_Y + 1) return Blocks.AIR.getDefaultState();

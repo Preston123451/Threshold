@@ -5,7 +5,10 @@ import com.backroomsmod.block.ExitDoorBlock;
 import com.backroomsmod.block.FluorescentLightBlock;
 import com.backroomsmod.block.ModBlocks;
 import com.mojang.serialization.MapCodec;
+import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
+import net.minecraft.block.SlabBlock;
+import net.minecraft.block.enums.SlabType;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.loot.LootTable;
@@ -42,7 +45,7 @@ public class Level1ChunkGenerator extends BackroomsChunkGenerator {
     }
 
     private static boolean segment(int i, int j, boolean alongZ) {
-        return r(i, j, alongZ ? 2 : 3) < 0.3;
+        return r(i, j, alongZ ? 2 : 3) < 0.55; // mostly walled: rooms, not a field
     }
 
     /** Start of a 4-wide opening in a wall segment (local offset 2..8), or -1. */
@@ -98,7 +101,66 @@ public class Level1ChunkGenerator extends BackroomsChunkGenerator {
         return (alongZ ? lz : lx) == slot;
     }
 
+    // --- landmarks: Storage Aisles and the Container Yard ----------------------------------------
+    private static final int AISLES = 0, CONTAINERS = 1, LM_SIZE = 36;
+
+    /** {kind, x0, z0} if inside a landmark (3x3 cells within each 6x6-cell block), else null. */
+    private static int[] landmark(int x, int z) {
+        int mx = Math.floorDiv(Math.floorDiv(x, CELL), 6), mz = Math.floorDiv(Math.floorDiv(z, CELL), 6);
+        if (r(mx, mz, 30) >= 0.5) return null;
+        int x0 = (mx * 6 + 1) * CELL, z0 = (mz * 6 + 1) * CELL;
+        if (x < x0 || x >= x0 + LM_SIZE || z < z0 || z >= z0 + LM_SIZE) return null;
+        return new int[]{r(mx, mz, 31) < 0.5 ? AISLES : CONTAINERS, x0, z0};
+    }
+
+    private static final Block[][] CONTAINER_COLORS = {
+            {Blocks.RED_CONCRETE, Blocks.RED_TERRACOTTA}, {Blocks.BLUE_CONCRETE, Blocks.BLUE_TERRACOTTA},
+            {Blocks.GREEN_CONCRETE, Blocks.GREEN_TERRACOTTA}, {Blocks.ORANGE_CONCRETE, Blocks.ORANGE_TERRACOTTA},
+            {Blocks.CYAN_CONCRETE, Blocks.CYAN_TERRACOTTA}, {Blocks.BROWN_CONCRETE, Blocks.BROWN_TERRACOTTA},
+            {Blocks.GRAY_CONCRETE, Blocks.GRAY_TERRACOTTA}};
+
+    private static BlockState landmarkState(int kind, int i, int y, int k, int x, int z) {
+        if (y > FLOOR_Y && y < CEILING_Y && Math.floorMod(x, CELL) < 2 && Math.floorMod(z, CELL) < 2) {
+            return ModBlocks.CONCRETE_WALL.getDefaultState(); // keep the structural pillars
+        }
+        if (y == 0 || y == CEILING_Y + 1) return Blocks.BEDROCK.getDefaultState();
+        if (y > CEILING_Y + 1) return Blocks.AIR.getDefaultState();
+        if (y == FLOOR_Y) return ModBlocks.CONCRETE_FLOOR.getDefaultState();
+        if (kind == AISLES) {
+            if (y == CEILING_Y) return k % 6 == 4 && i % 4 == 2 ? ModBlocks.FLUORESCENT_LIGHT.getDefaultState()
+                    : ModBlocks.CONCRETE_WALL.getDefaultState();
+            boolean rack = (k % 6 == 1 || k % 6 == 2) && !(i % 18 == 8 || i % 18 == 9);
+            if (!rack) return Blocks.AIR.getDefaultState();
+            if (i % 4 == 0) return y <= 9 ? Blocks.STRIPPED_SPRUCE_LOG.getDefaultState() : Blocks.AIR.getDefaultState();
+            if (y == 3 || y == 6 || y == 9) return Blocks.SPRUCE_SLAB.getDefaultState().with(SlabBlock.TYPE, SlabType.TOP);
+            if (y == 2 || y == 4 || y == 7) { // stock on the shelves
+                double v = r(x * 3 + y, z, 32);
+                if (v < 0.3) return ModBlocks.SUPPLY_CRATE.getDefaultState();
+                if (v < 0.5) return Blocks.BARREL.getDefaultState();
+                if (v < 0.58) return Blocks.COMPOSTER.getDefaultState();
+            }
+            return Blocks.AIR.getDefaultState();
+        }
+        // Container yard: rows of shipping containers, ribbed, some stacked, some with doors open.
+        if (y == CEILING_Y) return i % 10 == 9 && k % 6 == 0 ? ModBlocks.FLUORESCENT_LIGHT.getDefaultState()
+                : ModBlocks.CONCRETE_WALL.getDefaultState();
+        int ui = i / 10, uk = k / 6, li = i % 10, lk = k % 6;
+        if (li > 7 || lk < 1 || lk > 3) return Blocks.AIR.getDefaultState();
+        int ux = Math.floorDiv(x, 10), uz = Math.floorDiv(z, 6);
+        if (r(ux, uz, 33) >= 0.75) return Blocks.AIR.getDefaultState();
+        int levels = r(ux, uz, 34) < 0.45 ? 2 : 1;
+        int top = FLOOR_Y + 3 * levels;
+        if (y > top) return Blocks.AIR.getDefaultState();
+        Block[] color = CONTAINER_COLORS[(int) (r(ux, uz, 35) * CONTAINER_COLORS.length)];
+        boolean open = r(ux, uz, 36) < 0.3 && y <= FLOOR_Y + 3;
+        boolean shell = li == 0 || lk == 1 || lk == 3 || y == FLOOR_Y + 3 || y == top || (y - FLOOR_Y) % 3 == 0;
+        if (open && li == 7) return Blocks.AIR.getDefaultState();            // doors swung open
+        if (open && !shell) return Blocks.AIR.getDefaultState();             // hollow inside
+        return (i % 2 == 0 ? color[0] : color[1]).getDefaultState();
+    }
+
     public static boolean isOpenFloor(int x, int z) {
+        if (landmark(x, z) != null) return false;
         if (isWall(x, z) || isPuddle(x, z)) return false;
         BlockPos crate = crateStack(Math.floorDiv(x, CELL), Math.floorDiv(z, CELL));
         return crate == null || crate.getX() != x || crate.getZ() != z;
@@ -111,6 +173,8 @@ public class Level1ChunkGenerator extends BackroomsChunkGenerator {
 
     @Override
     protected BlockState stateAt(int x, int y, int z) {
+        int[] lm = landmark(x, z);
+        if (lm != null) return landmarkState(lm[0], x - lm[1], y, z - lm[2], x, z);
         if (y == 0 || y == CEILING_Y + 1) return Blocks.BEDROCK.getDefaultState();
         if (y > CEILING_Y + 1) return Blocks.AIR.getDefaultState();
         if (y == CEILING_Y) {
@@ -142,6 +206,7 @@ public class Level1ChunkGenerator extends BackroomsChunkGenerator {
         for (int cx = Math.floorDiv(startX, CELL) - 1; cx <= Math.floorDiv(startX + 15, CELL); cx++) {
             for (int cz = Math.floorDiv(startZ, CELL) - 1; cz <= Math.floorDiv(startZ + 15, CELL); cz++) {
                 BlockPos base = crateStack(cx, cz);
+                if (base != null && landmark(base.getX(), base.getZ()) != null) continue;
                 if (base == null || base.getX() < startX || base.getX() >= startX + 16
                         || base.getZ() < startZ || base.getZ() >= startZ + 16) continue;
                 int height = 1 + random.nextInt(3);

@@ -72,6 +72,13 @@ public final class ModBlocks {
             new SupplyTerminalBlock(AbstractBlock.Settings.create().mapColor(MapColor.IRON_GRAY)
                     .strength(3.0f).sounds(BlockSoundGroup.METAL).luminance(s -> 5)));
 
+    // --- Blue Hour / THE THRESHOLD ---
+    public static final Block LOCKER = register("locker", new Block(structure(MapColor.BLUE, BlockSoundGroup.METAL)));
+    public static final Block CHALKBOARD = register("chalkboard", new Block(structure(MapColor.GREEN, BlockSoundGroup.WOOD)));
+    public static final Block THRESHOLD_PORTAL = register("threshold_portal",
+            new ThresholdPortalBlock(AbstractBlock.Settings.create().mapColor(MapColor.WHITE).strength(-1.0f, 3600000.0f)
+                    .dropsNothing().noCollision().nonOpaque().luminance(s -> 15).sounds(BlockSoundGroup.AMETHYST_BLOCK)));
+
     // --- Mimics ---
     public static final Block MIMIC_CRATE = register("mimic_crate",
             new MimicBlocks.MimicCrate(AbstractBlock.Settings.create().mapColor(MapColor.OAK_TAN)

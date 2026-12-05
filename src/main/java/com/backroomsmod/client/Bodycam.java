@@ -69,9 +69,18 @@ public final class Bodycam {
 
     // --- camera shake (called from the GameRenderer mixin) ----------------------------------
 
+    private static boolean finale(MinecraftClient client) {
+        return client.world != null && com.backroomsmod.world.BackroomsLevel.of(client.world) == com.backroomsmod.world.BackroomsLevel.END;
+    }
+
     public static void applyShake(MatrixStack matrices, float tickDelta) {
         MinecraftClient client = MinecraftClient.getInstance();
         if (ThresholdConfig.cameraShake <= 0 || !active(client)) return;
+        if (finale(client)) { // a slow, calm sway at the end
+            float t = (client.player.age + tickDelta) * 0.02f;
+            matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(MathHelper.sin(t) * 0.6f * ThresholdConfig.cameraShake));
+            return;
+        }
         float t = (client.player.age + tickDelta) * 0.05f;
         float sanityFactor = MathHelper.clamp((60f - SanityHud.sanity) / 60f, 0f, 1f);
         float amp = (0.35f + (client.player.isSprinting() ? 0.9f : 0f) + sanityFactor * 0.9f + threat * 1.4f + glitch * 1.5f)
@@ -93,7 +102,8 @@ public final class Bodycam {
         int w = ctx.getScaledWindowWidth(), h = ctx.getScaledWindowHeight();
         long ticks = client.world.getTime();
 
-        if (ThresholdConfig.cameraStatic) {
+        boolean finale = finale(client);
+        if (ThresholdConfig.cameraStatic && !finale) {
             float sanityFactor = MathHelper.clamp((50f - SanityHud.sanity) / 50f, 0f, 1f);
             float alpha = MathHelper.clamp(0.05f + threat * 0.35f + sanityFactor * 0.15f + glitch * 0.6f, 0f, 0.85f);
             RenderSystem.enableBlend();
@@ -104,7 +114,7 @@ public final class Bodycam {
             ctx.setShaderColor(1f, 1f, 1f, 1f);
             RenderSystem.disableBlend();
         }
-        if (ThresholdConfig.filter) {
+        if (ThresholdConfig.filter && !finale) {
             // scanlines
             for (int y = 0; y < h; y += 3) ctx.fill(0, y, w, y + 1, 0x14000000);
             if (glitch > 0.5f) { // tracking error bar

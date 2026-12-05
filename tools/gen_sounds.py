@@ -243,3 +243,38 @@ write("nightmare_arrive", boom + breath, peak=0.9)
 t = t_axis(0.5)
 beep = np.where(t < 0.18, np.sin(2 * np.pi * 2000 * t), 0) + np.where((t > 0.25) & (t < 0.43), np.sin(2 * np.pi * 2600 * t), 0)
 write("pager_beep", np.sign(beep) * 0.3 * (beep != 0), peak=0.5)
+
+# ---------------- v0.7 level ambience ----------------
+L = 10.0
+t = t_axis(L)
+
+# Closing Time: tinny, slightly warped muzak through ceiling speakers + HVAC hum
+notes = [523, 659, 784, 659, 587, 698, 880, 698, 523, 659, 784, 988, 880, 784, 659, 587]
+mel = np.zeros(len(t))
+seg = len(t) // len(notes)
+for i, f in enumerate(notes):
+    tt = t[i * seg:(i + 1) * seg]
+    wob = 1 + 0.006 * np.sin(2 * np.pi * 0.7 * tt)
+    mel[i * seg:(i + 1) * seg] = np.sin(2 * np.pi * f * wob * tt) * np.exp(-((tt - tt[0]) * 3))
+bass = np.sin(2 * np.pi * 131 * t) * 0.3 * (np.sin(2 * np.pi * 0.4 * t) > 0)
+write("mall_loop", lowpass(mel * 0.4 + bass, 8) + loopable_noise(60) * 0.25 + 0.05 * np.sin(2 * np.pi * 60 * t), peak=0.35)
+
+# Blue Hour: empty-hall room tone, a ticking wall clock, one distant school bell
+tick = np.zeros(len(t))
+for s in range(10):
+    a = int(s * SR)
+    tick[a:a + 300] = rng.normal(0, 1, 300) * np.exp(-np.arange(300) / 50)
+bell = np.zeros(len(t))
+a = int(4.0 * SR)
+tb = t_axis(3.0)
+bell[a:a + len(tb)] = (np.sin(2 * np.pi * 880 * tb) + 0.6 * np.sin(2 * np.pi * 2210 * tb)) * np.exp(-tb * 1.2) * 0.15
+write("school_loop", loopable_noise(120) * 0.4 + tick * 0.15 + lowpass(bell, 4), peak=0.35)
+
+# THE THRESHOLD: a warm major-seventh pad that slowly breathes, over soft lapping waves
+pad = np.zeros(len(t))
+for f in (196.0, 246.94, 293.66, 369.99, 392.0):
+    pad += np.sin(2 * np.pi * f * t + np.sin(2 * np.pi * 0.1 * t))
+pad *= 0.5 + 0.5 * np.sin(2 * np.pi * 0.1 * t) ** 2
+waves = loopable_noise(400) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.2 * t))
+shimmer = np.sin(2 * np.pi * 1174.7 * t) * 0.04 * (0.5 + 0.5 * np.sin(2 * np.pi * 0.3 * t))
+write("the_threshold_loop", pad * 0.25 + waves * 0.5 + shimmer, peak=0.45)

@@ -67,7 +67,9 @@ public class BackroomsClient implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntities.WANDERER_MIMIC, WandererMimicRenderer::new);
 
         for (var item : new net.minecraft.item.Item[]{ModItems.FLASHLIGHT, ModItems.PRO_FLASHLIGHT}) {
-            ModelPredicateProviderRegistry.register(item, BackroomsMod.id("on"),
+            net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlock(
+                com.backroomsmod.block.ModBlocks.THRESHOLD_PORTAL, net.minecraft.client.render.RenderLayer.getTranslucent());
+        ModelPredicateProviderRegistry.register(item, BackroomsMod.id("on"),
                     (stack, world, entity, seed) -> FlashlightItem.isOn(stack) ? 1f : 0f);
         }
         ClientPlayNetworking.registerGlobalReceiver(com.backroomsmod.company.Contracts.Payload.ID,
@@ -108,6 +110,7 @@ public class BackroomsClient implements ClientModInitializer {
                 client.setScreen(new ThresholdSettingsScreen(client.currentScreen));
             }
             Hallucinations.tick(client);
+            Ambience.tick(client);
             Bodycam.tick(client);
             JumpscareOverlay.tick();
         });

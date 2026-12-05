@@ -9,6 +9,8 @@ import net.minecraft.block.BedBlock;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.DoorBlock;
+import net.minecraft.block.LanternBlock;
+import net.minecraft.block.StairsBlock;
 import net.minecraft.block.enums.BedPart;
 import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.block.enums.DoorHinge;
@@ -74,7 +76,59 @@ public class HotelChunkGenerator extends BackroomsChunkGenerator {
     }
 
     public static boolean isWalkable(int x, int z) {
-        return isCorridor(x, z);
+        return lobby(x, z) == null && isCorridor(x, z);
+    }
+
+    // --- landmark: the Lobby (24 x 34, two storeys) ---------------------------------------------
+    private static int[] lobby(int x, int z) {
+        int mx = Math.floorDiv(x, 90), mz = Math.floorDiv(z, 60);
+        if (r(mx, mz, 20) >= 0.45) return null;
+        int x0 = mx * 90 + 33, z0 = mz * 60 + 3;
+        if (x < x0 || x > x0 + 23 || z < z0 || z > z0 + 33) return null;
+        return new int[]{x0, z0};
+    }
+
+    private static BlockState lobbyState(int i, int y, int k, int x, int z) {
+        BlockState air = Blocks.AIR.getDefaultState(), wood = Blocks.DARK_OAK_PLANKS.getDefaultState();
+        if (y == 0 || y == 14) return Blocks.BEDROCK.getDefaultState();
+        if (y > 14) return air;
+        if (i == 0 || i == 23 || k == 0 || k == 33) {
+            if (y == FLOOR_Y) return ModBlocks.HOTEL_CARPET.getDefaultState();
+            boolean opening = isCorridor(i == 0 ? x - 1 : i == 23 ? x + 1 : x, k == 0 ? z - 1 : k == 33 ? z + 1 : z)
+                    && y >= 2 && y <= 4;
+            return opening ? air : ModBlocks.HOTEL_WALLPAPER.getDefaultState();
+        }
+        int ii = i - 1, kk = k - 1; // 0..21, 0..31
+        if (y == FLOOR_Y) return ((ii / 2 + kk / 2) % 2 == 0 ? Blocks.SMOOTH_QUARTZ : Blocks.POLISHED_BLACKSTONE).getDefaultState();
+        if (y == 13) return ii % 5 == 2 && kk % 5 == 2 ? ModBlocks.WARM_LAMP.getDefaultState() : wood;
+        for (int[] c : new int[][]{{3, 5}, {3, 22}, {17, 5}, {17, 22}}) { // marble columns
+            if (ii >= c[0] && ii <= c[0] + 1 && kk >= c[1] && kk <= c[1] + 1) return Blocks.QUARTZ_PILLAR.getDefaultState();
+        }
+        if (kk >= 26) { // balcony across the back
+            if (y == 7) return wood;
+            if (kk == 26 && y == 8 && !(ii >= 8 && ii <= 13)) return Blocks.DARK_OAK_SLAB.getDefaultState();
+            if (y < 7 && kk == 26 && ii % 4 == 0) return Blocks.QUARTZ_PILLAR.getDefaultState();
+            return air;
+        }
+        if (ii >= 8 && ii <= 13 && kk >= 20 && kk <= 25) { // grand staircase rising toward the balcony
+            int step = 2 + (kk - 20);
+            if (y < step) return wood;
+            if (y == step) return Blocks.DARK_OAK_STAIRS.getDefaultState().with(StairsBlock.FACING, Direction.SOUTH);
+            return air;
+        }
+        if (kk >= 5 && kk <= 6 && ii >= 6 && ii <= 15) { // reception desk
+            if (y == 2) return wood;
+            if (y == 3) return Blocks.DARK_OAK_SLAB.getDefaultState();
+        }
+        if (ii >= 10 && ii <= 11 && kk < 20 && y == 2) return Blocks.RED_CARPET.getDefaultState(); // carpet runner
+        for (int[] c : new int[][]{{10, 10}, {10, 16}}) { // chandeliers
+            if (ii == c[0] && kk == c[1]) {
+                if (y == 12 || y == 11) return Blocks.CHAIN.getDefaultState();
+                if (y == 10) return Blocks.LANTERN.getDefaultState().with(LanternBlock.HANGING, true);
+            }
+        }
+        if (y == 2 && (ii == 0 || ii == 21) && (kk == 0 || kk == 25)) return Blocks.POTTED_DEAD_BUSH.getDefaultState();
+        return air;
     }
 
     @Override
@@ -84,6 +138,8 @@ public class HotelChunkGenerator extends BackroomsChunkGenerator {
 
     @Override
     protected BlockState stateAt(int x, int y, int z) {
+        int[] lobby = lobby(x, z);
+        if (lobby != null) return lobbyState(x - lobby[0], y, z - lobby[1], x, z);
         if (y == 0 || y == CEILING_Y + 1) return Blocks.BEDROCK.getDefaultState();
         if (y > CEILING_Y + 1) return Blocks.AIR.getDefaultState();
         if (y == CEILING_Y) {
@@ -112,6 +168,7 @@ public class HotelChunkGenerator extends BackroomsChunkGenerator {
             for (int row = Math.floorDiv(startZ, 10); row <= Math.floorDiv(startZ + 15, 10); row++) {
                 int ox = rx * 6, oz = row * 10;
                 if (isCorridor(ox + 1, oz + 5) || isCorridor(ox + 5, oz + 5)) continue;
+                if (lobby(ox + 3, oz + 6) != null) continue;
                 BlockPos head = new BlockPos(ox + 2, FLOOR_Y + 1, oz + 8);
                 BlockPos foot = head.north();
                 if (!inChunk(head, startX, startZ) || !inChunk(foot, startX, startZ)) continue;

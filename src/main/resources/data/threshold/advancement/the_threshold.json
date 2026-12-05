@@ -1,0 +1,19 @@
+{
+  "parent": "threshold:run",
+  "display": {
+    "icon": {
+      "id": "threshold:threshold_portal"
+    },
+    "title": "THE THRESHOLD",
+    "description": "Walk through the Door at the end of everything",
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

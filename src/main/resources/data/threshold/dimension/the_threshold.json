@@ -1,0 +1,7 @@
+{
+  "type": "threshold:the_threshold",
+  "generator": {
+    "type": "threshold:the_threshold",
+    "biome": "threshold:the_threshold"
+  }
+}

@@ -139,5 +139,32 @@
       "threshold:pager_beep"
     ],
     "subtitle": "subtitles.backrooms.item.pager.beep"
+  },
+  "ambient.mall.loop": {
+    "sounds": [
+      {
+        "name": "threshold:mall_loop",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.threshold.ambient.mall.loop"
+  },
+  "ambient.school.loop": {
+    "sounds": [
+      {
+        "name": "threshold:school_loop",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.threshold.ambient.school.loop"
+  },
+  "ambient.the_threshold.loop": {
+    "sounds": [
+      {
+        "name": "threshold:the_threshold_loop",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.threshold.ambient.the_threshold.loop"
   }
 }

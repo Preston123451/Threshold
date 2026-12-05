@@ -8,3 +8,4 @@ out/
 release/*.jar
 run/
 THRESHHOLD.IMG
+build/level-previews/

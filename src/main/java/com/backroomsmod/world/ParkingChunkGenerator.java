@@ -66,7 +66,46 @@ public class ParkingChunkGenerator extends BackroomsChunkGenerator {
     }
 
     public static boolean isWalkable(int x, int z) {
-        return !isPillar(x, z) && car(x, z) == 0;
+        return !isPillar(x, z) && car(x, z) == 0 && !isDivider(x, z) && stairwell(x, z) == null && rubble(x, z) == 0;
+    }
+
+    /** Concrete walls splitting the garage into sections (gaps where the driving lanes pass). */
+    private static boolean isDivider(int x, int z) {
+        int lz = Math.floorMod(z, 16);
+        return Math.floorMod(x, 48) == 24 && !(lz >= 7 && lz <= 9);
+    }
+
+    /** {x0, z0} of a 5x5 stairwell core here, or null. Its stairs spiral up into the ceiling. */
+    private static int[] stairwell(int x, int z) {
+        int mx = Math.floorDiv(x, 48), mz = Math.floorDiv(z, 64);
+        if (r(mx, mz, 10) >= 0.45) return null;
+        int x0 = mx * 48 + 8, z0 = mz * 64 + 14;
+        if (x < x0 || x > x0 + 4 || z < z0 || z > z0 + 4) return null;
+        return new int[]{x0, z0};
+    }
+
+    /** Height of collapsed-ceiling rubble here (0 = none). */
+    private static int rubble(int x, int z) {
+        int mx = Math.floorDiv(x, 96), mz = Math.floorDiv(z, 96);
+        if (r(mx, mz, 11) >= 0.35) return 0;
+        double d = Math.sqrt(Math.pow(x - (mx * 96 + 60), 2) + Math.pow(z - (mz * 96 + 40), 2));
+        if (d > 11) return 0;
+        return Math.max(0, (int) ((11 - d) / 2.5 + r(x, z, 12) * 1.5));
+    }
+
+    private static final int[][] SPIRAL = {{1, 1}, {2, 1}, {3, 1}, {3, 2}, {3, 3}, {2, 3}, {1, 3}, {1, 2}};
+
+    private static BlockState stairwellState(int i, int y, int k) {
+        BlockState wall = ModBlocks.CONCRETE_WALL.getDefaultState();
+        if (i == 0 || i == 4 || k == 0 || k == 4) {
+            boolean door = i == 4 && k == 2 && (y == 2 || y == 3);
+            return door ? Blocks.AIR.getDefaultState() : wall;
+        }
+        if (i == 2 && k == 2) return y == CEILING_Y - 1 ? ModBlocks.SODIUM_LAMP.getDefaultState() : wall;
+        for (int n = 0; n < SPIRAL.length; n++) {
+            if (SPIRAL[n][0] == i && SPIRAL[n][1] == k) return y <= Math.min(2 + n, CEILING_Y - 1) ? wall : Blocks.AIR.getDefaultState();
+        }
+        return Blocks.AIR.getDefaultState();
     }
 
     @Override
@@ -85,6 +124,13 @@ public class ParkingChunkGenerator extends BackroomsChunkGenerator {
                 if (v < 0.75) return ModBlocks.SODIUM_LAMP.getDefaultState();
             }
             return ModBlocks.CONCRETE_WALL.getDefaultState();
+        }
+        int[] well = stairwell(x, z);
+        if (well != null && y > FLOOR_Y && y < CEILING_Y) return stairwellState(x - well[0], y, z - well[1]);
+        if (isDivider(x, z) && y > FLOOR_Y && y < CEILING_Y) return ModBlocks.CONCRETE_WALL.getDefaultState();
+        int rubble = rubble(x, z);
+        if (rubble > 0 && y > FLOOR_Y && y <= FLOOR_Y + rubble) {
+            return (r(x * 5 + y, z, 13) < 0.5 ? ModBlocks.CONCRETE_WALL : Blocks.ANDESITE).getDefaultState();
         }
         if (isPillar(x, z)) {
             if ((y == 2 || y == 3) && isExitDoor(x, z)) {

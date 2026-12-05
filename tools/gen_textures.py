@@ -756,3 +756,24 @@ def mimic_face(d):
 jumpscare("crate", (10, 6, 2, 255), crate_face)
 jumpscare("door", (5, 5, 6, 255), door_face)
 jumpscare("mimic", (8, 4, 4, 255), mimic_face)
+
+
+# ================================ v0.7: new levels ================================
+lk2 = tex((52, 96, 168), 4)
+lk2[:, 0] = lk2[:, 15] = (30, 56, 110)
+lk2[0, :] = lk2[15, :] = (30, 56, 110)
+for y in (2, 4, 6):
+    lk2[y, 4:12] = (26, 44, 90)          # vents
+lk2[9:12, 12] = (200, 200, 205)          # handle
+lk2[8, 6:10] = (210, 210, 215)           # number plate
+save(lk2, "textures/block/locker.png")
+cb = tex((34, 52, 40), 4)
+cb[0:2, :] = cb[14:16, :] = cb[:, 0:2] = cb[:, 14:16] = (120, 84, 50)   # wooden frame
+for (y0, x0, x1) in ((4, 3, 11), (6, 3, 9), (8, 4, 12), (10, 3, 7)):
+    cb[y0, x0:x1] = (200, 205, 195)      # chalk writing
+cb[11, 9:12] = (220, 220, 210)
+save(cb, "textures/block/chalkboard.png")
+pt2 = np.zeros((16, 16, 4))
+pt2[..., :3] = np.array((255, 248, 236)) + rng.normal(0, 4, (16, 16, 1))
+pt2[..., 3] = 170 + rng.integers(0, 50, (16, 16))
+save(pt2, "textures/block/threshold_portal.png")

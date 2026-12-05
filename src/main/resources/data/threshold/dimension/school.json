@@ -1,0 +1,7 @@
+{
+  "type": "threshold:school",
+  "generator": {
+    "type": "threshold:school",
+    "biome": "threshold:school"
+  }
+}

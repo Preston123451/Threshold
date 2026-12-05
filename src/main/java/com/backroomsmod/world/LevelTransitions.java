@@ -58,7 +58,7 @@ public final class LevelTransitions {
         if (world == null) return;
         BlockPos spawn = level.findSpawn(player.getRandom());
         double x = spawn.getX() + 0.5, y = spawn.getY(), z = spawn.getZ() + 0.5;
-        float yaw = level == BackroomsLevel.RUN ? -90f : player.getYaw(); // face down the corridor
+        float yaw = level == BackroomsLevel.RUN || level == BackroomsLevel.END ? -90f : player.getYaw(); // face the way forward
 
         player.stopRiding();
         player.teleport(world, x, y, z, yaw, 0f);
@@ -70,8 +70,11 @@ public final class LevelTransitions {
         player.networkHandler.sendPacket(new TitleFadeS2CPacket(10, 50, 20));
         player.networkHandler.sendPacket(new SubtitleS2CPacket(Text.translatable("level.backrooms." + level.id)
                 .formatted(Formatting.GRAY)));
-        player.networkHandler.sendPacket(new TitleS2CPacket(Text.translatable("level.backrooms.title", level.number())
-                .formatted(level == BackroomsLevel.RUN ? Formatting.DARK_RED : Formatting.YELLOW)));
+        player.networkHandler.sendPacket(new TitleS2CPacket(level == BackroomsLevel.END
+                ? Text.translatable("level.threshold.end_title").formatted(Formatting.GOLD)
+                : Text.translatable("level.backrooms.title", level.number())
+                        .formatted(level == BackroomsLevel.RUN ? Formatting.DARK_RED : Formatting.YELLOW)));
+        if (level == BackroomsLevel.END) player.removeStatusEffect(StatusEffects.NAUSEA);
         ARRIVAL_TIME.put(player.getUuid(), world.getTime());
         LEAN_SECONDS.remove(player.getUuid());
         Company.record(player, "level:" + level.id);

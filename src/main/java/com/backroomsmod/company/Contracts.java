@@ -62,7 +62,11 @@ public final class Contracts {
             new Template("reach", "poolrooms", 1, 4, 3),
             new Template("collect", "battery", 4, 3, 3),
             new Template("film", "hollow", 1, 5, 3),
+            new Template("reach", "mall", 1, 4, 3),
+            new Template("reach", "school", 1, 4, 3),
+            new Template("survive", "mall", 180, 4, 3),
             new Template("reach", "run", 1, 5, 4),
+            new Template("reach", "the_threshold", 1, 6, 4),
             new Template("levels", "any", 6, 5, 4));
 
     private static final Map<UUID, String> LAST_SENT = new HashMap<>();

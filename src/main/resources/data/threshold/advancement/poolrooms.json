@@ -4,7 +4,7 @@
       "id": "threshold:pool_tile"
     },
     "title": "Deep End",
-    "description": "Reach Level 5: The Poolrooms",
+    "description": "Reach Level 7: The Poolrooms",
     "frame": "task",
     "show_toast": true,
     "announce_to_chat": true,
@@ -18,5 +18,5 @@
       }
     }
   },
-  "parent": "threshold:hotel"
+  "parent": "threshold:school"
 }

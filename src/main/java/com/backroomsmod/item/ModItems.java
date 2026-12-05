@@ -120,6 +120,8 @@ public final class ModItems {
                         entries.add(ModBlocks.POOL_TILE);
                         entries.add(ModBlocks.POOL_LIGHT);
                         entries.add(ModBlocks.EMERGENCY_LIGHT);
+                        entries.add(ModBlocks.LOCKER);
+                        entries.add(ModBlocks.CHALKBOARD);
                         entries.add(ModBlocks.ASPHALT);
                         entries.add(ModBlocks.PAINTED_ASPHALT);
                         entries.add(ModBlocks.SODIUM_LAMP);

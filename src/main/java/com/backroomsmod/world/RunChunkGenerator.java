@@ -59,6 +59,20 @@ public class RunChunkGenerator extends BackroomsChunkGenerator {
     protected BlockState stateAt(int x, int y, int z) {
         if (y == 0 || y == CEILING_Y + 1) return Blocks.BEDROCK.getDefaultState();
         if (y > CEILING_Y + 1) return Blocks.AIR.getDefaultState();
+        // Red-lit alcoves behind glass every 24 blocks.
+        int seg = Math.floorMod(x, 24);
+        if (x > 8 && x < LENGTH - 8 && seg >= 4 && seg <= 8 && Math.abs(z) >= 3 && Math.abs(z) <= 5) {
+            int az = Math.abs(z);
+            if (y == FLOOR_Y) return ModBlocks.MOIST_CARPET.getDefaultState();
+            if (az == 3 && (y == 3 || y == 4)) return Blocks.RED_STAINED_GLASS.getDefaultState();
+            if (az == 4 && y >= 2 && y <= 4) return Blocks.AIR.getDefaultState();
+            if (az == 5 && y == 3 && seg == 6) return ModBlocks.EMERGENCY_LIGHT.getDefaultState();
+        }
+        // Archways the corridor squeezes through.
+        if (x > 8 && x < LENGTH - 8 && seg == 12 && inCorridor(x, z)) {
+            if (Math.abs(z) == 2 && y >= 2 && y <= 5) return ModBlocks.STAINED_WALLPAPER.getDefaultState();
+            if (y == 5) return ModBlocks.STAINED_WALLPAPER.getDefaultState();
+        }
         if (!inCorridor(x, z)) {
             if (x == LENGTH + 1 && z == 0 && (y == 2 || y == 3)) {
                 return ModBlocks.EXIT_DOOR.getDefaultState()

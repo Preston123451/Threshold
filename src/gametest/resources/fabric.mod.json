@@ -4,6 +4,13 @@
   "version": "1.0.0",
   "name": "THRESHOLD tests",
   "environment": "*",
-  "entrypoints": { "fabric-gametest": ["com.backroomsmod.test.ThresholdGameTests"] },
-  "depends": { "threshold": "*" }
+  "entrypoints": {
+    "fabric-gametest": [
+      "com.backroomsmod.test.ThresholdGameTests",
+      "com.backroomsmod.test.LevelPreviews"
+    ]
+  },
+  "depends": {
+    "threshold": "*"
+  }
 }

@@ -83,6 +83,8 @@ public final class Sanity {
         BackroomsLevel level = BackroomsLevel.of(world);
         if (!inBackrooms) {
             delta = 1.0f;
+        } else if (level == BackroomsLevel.END) {
+            delta = 3.0f; // the light at the end
         } else if (level == BackroomsLevel.POOLROOMS) {
             delta = 0.4f; // the only calm place down here
         } else {

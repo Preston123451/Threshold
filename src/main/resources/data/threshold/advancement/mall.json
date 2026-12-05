@@ -1,0 +1,22 @@
+{
+  "parent": "threshold:hotel",
+  "display": {
+    "icon": {
+      "id": "minecraft:white_stained_glass"
+    },
+    "title": "Closing Time",
+    "description": "Reach Level 5: the dead mall",
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "enter": {
+      "trigger": "minecraft:changed_dimension",
+      "conditions": {
+        "to": "threshold:mall"
+      }
+    }
+  }
+}

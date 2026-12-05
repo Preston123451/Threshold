@@ -18,6 +18,9 @@ public final class ModWorldgen {
         Registry.register(Registries.CHUNK_GENERATOR, BackroomsMod.id("run"), RunChunkGenerator.CODEC);
         Registry.register(Registries.CHUNK_GENERATOR, BackroomsMod.id("parking"), ParkingChunkGenerator.CODEC);
         Registry.register(Registries.CHUNK_GENERATOR, BackroomsMod.id("hotel"), HotelChunkGenerator.CODEC);
+        Registry.register(Registries.CHUNK_GENERATOR, BackroomsMod.id("mall"), MallChunkGenerator.CODEC);
+        Registry.register(Registries.CHUNK_GENERATOR, BackroomsMod.id("school"), SchoolChunkGenerator.CODEC);
+        Registry.register(Registries.CHUNK_GENERATOR, BackroomsMod.id("the_threshold"), ThresholdChunkGenerator.CODEC);
     }
 
     /** Any Backrooms level (every dimension this mod adds). */

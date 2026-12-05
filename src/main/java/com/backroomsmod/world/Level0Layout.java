@@ -45,9 +45,9 @@ public final class Level0Layout {
 
     public static Region region(int cx, int cz) {
         double r = rand(Math.floorDiv(cx, REGION_CELLS), Math.floorDiv(cz, REGION_CELLS), 1);
-        if (r < 0.60) return Region.NORMAL;
-        if (r < 0.75) return Region.OPEN_HALL;
-        if (r < 0.87) return Region.DENSE;
+        if (r < 0.68) return Region.NORMAL;
+        if (r < 0.73) return Region.OPEN_HALL;   // rare now: Level 0 should feel closed in
+        if (r < 0.88) return Region.DENSE;
         return Region.DARK;
     }
 
@@ -90,7 +90,22 @@ public final class Level0Layout {
     }
 
     public static boolean isOpen(int x, int z) {
-        return !isWall(x, z);
+        return landmark(x, z) == null && !isWall(x, z);
+    }
+
+    // --- landmarks: big set-piece rooms (Atrium, Flooded Room, Cubicle Farm) -------------------
+    public static final int ATRIUM = 0, FLOODED = 1, CUBICLES = 2;
+    public static final int LANDMARK_SIZE = 24; // box is 25x25 including its walls
+    private static final int LANDMARK_MACRO = 8; // one chance per 8x8 cells
+
+    /** {kind, x0, z0} if this position is inside a landmark box, else null. */
+    public static int[] landmark(int x, int z) {
+        int mx = Math.floorDiv(Math.floorDiv(x, CELL), LANDMARK_MACRO);
+        int mz = Math.floorDiv(Math.floorDiv(z, CELL), LANDMARK_MACRO);
+        if (rand(mx, mz, 20) >= 0.45) return null;
+        int x0 = (mx * LANDMARK_MACRO + 2) * CELL, z0 = (mz * LANDMARK_MACRO + 2) * CELL;
+        if (x < x0 || x > x0 + LANDMARK_SIZE || z < z0 || z > z0 + LANDMARK_SIZE) return null;
+        return new int[]{(int) (rand(mx, mz, 21) * 3), x0, z0};
     }
 
     public static boolean isStained(int x, int z) {

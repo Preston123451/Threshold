@@ -41,6 +41,9 @@ public class ThresholdGameTests implements FabricGameTest {
                 case HOTEL -> new HotelChunkGenerator(biome);
                 case POOLROOMS -> new PoolroomsChunkGenerator(biome);
                 case RUN -> new RunChunkGenerator(biome);
+                case MALL -> new MallChunkGenerator(biome);
+                case SCHOOL -> new SchoolChunkGenerator(biome);
+                case END -> new ThresholdChunkGenerator(biome);
             };
             for (int seed = 0; seed < 20; seed++) {
                 BlockPos spawn = level.findSpawn(Random.create(seed));
@@ -61,7 +64,7 @@ public class ThresholdGameTests implements FabricGameTest {
         BackroomsLevel level = BackroomsLevel.LEVEL0;
         while (level != null) {
             if (!seen.add(level)) throw new GameTestException("level order loops at " + level.id);
-            if (level.next() == null && level != BackroomsLevel.RUN) throw new GameTestException("order must end at Level !");
+            if (level.next() == null && level != BackroomsLevel.END) throw new GameTestException("order must end at THE THRESHOLD");
             level = level.next();
         }
         if (seen.size() != BackroomsLevel.values().length) throw new GameTestException("some levels are unreachable: " + seen);

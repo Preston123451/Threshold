@@ -1,0 +1,22 @@
+{
+  "parent": "threshold:mall",
+  "display": {
+    "icon": {
+      "id": "threshold:locker"
+    },
+    "title": "Blue Hour",
+    "description": "Reach Level 6: the school at dusk",
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "enter": {
+      "trigger": "minecraft:changed_dimension",
+      "conditions": {
+        "to": "threshold:school"
+      }
+    }
+  }
+}

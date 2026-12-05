@@ -3,7 +3,6 @@ package com.backroomsmod.item;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
-import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LightBlock;
 import net.minecraft.item.ItemStack;
@@ -27,8 +26,6 @@ import java.util.UUID;
  * and moves it as the player looks around. Also drains the battery.
  */
 public final class FlashlightLights {
-    private static final double RANGE = 14.0;
-    private static final BlockState LIGHT = Blocks.LIGHT.getDefaultState().with(LightBlock.LEVEL_15, 13);
 
     private record Placed(RegistryKey<World> world, BlockPos pos) {}
 
@@ -60,7 +57,8 @@ public final class FlashlightLights {
                 }
             }
 
-            HitResult hit = player.raycast(RANGE, 1.0f, false);
+            FlashlightItem flashlight = (FlashlightItem) lit.getItem();
+            HitResult hit = player.raycast(flashlight.range, 1.0f, false);
             BlockPos target = hit instanceof BlockHitResult bh && hit.getType() == HitResult.Type.BLOCK
                     ? bh.getBlockPos().offset(bh.getSide())
                     : BlockPos.ofFloored(hit.getPos());
@@ -70,7 +68,7 @@ public final class FlashlightLights {
 
             clear(server, player.getUuid());
             if (world.getBlockState(target).isAir()) {
-                world.setBlockState(target, LIGHT, 3);
+                world.setBlockState(target, Blocks.LIGHT.getDefaultState().with(LightBlock.LEVEL_15, flashlight.brightness), 3);
                 PLACED.put(player.getUuid(), new Placed(world.getRegistryKey(), target.toImmutable()));
             }
         }

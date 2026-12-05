@@ -47,11 +47,20 @@ public final class Company {
             .persistent(Codec.STRING.listOf()).copyOnDeath().initializer(List::of).buildAndRegister(BackroomsMod.id("deployment_log"));
 
     private static final Map<UUID, Long> PENDING_DEPLOY = new HashMap<>();
+    private static final Map<UUID, Long> PENDING_EXTRACT = new HashMap<>();
+    private static final int EXTRACT_DELAY = 20 * 30;
     private static final int DEPLOY_DELAY = 80;
 
     public static void init() {
-        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) ->
-                server.execute(() -> giveKitIfNew(handler.getPlayer())));
+        Contracts.init();
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+            Contracts.forget(handler.getPlayer().getUuid());
+            server.execute(() -> giveKitIfNew(handler.getPlayer()));
+        });
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+            Contracts.forget(handler.getPlayer().getUuid());
+            PENDING_EXTRACT.remove(handler.getPlayer().getUuid());
+        });
         ServerTickEvents.END_SERVER_TICK.register(Company::tick);
     }
 
@@ -88,9 +97,23 @@ public final class Company {
         player.addStatusEffect(new StatusEffectInstance(StatusEffects.NAUSEA, DEPLOY_DELAY + 40, 0, false, false));
     }
 
-    /** A new deployment begins: clear the log. */
+    /** A new deployment begins: clear the log and hand out a contract. */
     public static void startDeployment(ServerPlayerEntity player) {
         player.setAttached(LOG, List.of());
+        Contracts.assign(player);
+    }
+
+    /** Extraction Beacon: survive 30 seconds and TRC pulls you out. */
+    public static boolean requestExtraction(ServerPlayerEntity player) {
+        if (!ModWorldgen.isBackrooms(player.getWorld())) {
+            player.sendMessage(Text.translatable("company.threshold.beacon_outside").formatted(Formatting.GRAY), true);
+            return false;
+        }
+        if (PENDING_EXTRACT.containsKey(player.getUuid())) return false;
+        PENDING_EXTRACT.put(player.getUuid(), player.getServerWorld().getTime() + EXTRACT_DELAY);
+        player.sendMessage(Text.translatable("company.threshold.beacon_started").formatted(Formatting.GOLD), false);
+        player.getServerWorld().playSound(null, player.getBlockPos(), ModSounds.PAGER, SoundCategory.PLAYERS, 2f, 0.7f);
+        return true;
     }
 
     /** Record something for the debrief. Returns true if it's new this deployment. */
@@ -118,9 +141,20 @@ public final class Company {
             }
         }
         pay = Math.max(1, pay);
+        int[] bonus = Contracts.settle(player);
+        pay += bonus[0];
         give(player, new ItemStack(ModItems.PAY_CHIT, pay));
         player.sendMessage(Text.translatable("company.backrooms.debrief", levels, footage, pay).formatted(Formatting.GOLD), false);
-        startDeployment(player);
+        player.setAttached(LOG, List.of());
+        player.setAttached(Ranks.ESCAPES, player.getAttachedOrCreate(Ranks.ESCAPES) + 1);
+        Ranks.addXp(player, levels + footage + bonus[1]);
+        int xp = player.getAttachedOrCreate(Ranks.XP);
+        int toNext = Ranks.xpToNext(xp);
+        player.sendMessage((toNext < 0
+                ? Text.translatable("company.threshold.rank_max", Text.translatable(Ranks.titleKey(Ranks.rankFor(xp))))
+                : Text.translatable("company.threshold.rank", Text.translatable(Ranks.titleKey(Ranks.rankFor(xp))), toNext))
+                .formatted(Formatting.GRAY), false);
+        Contracts.sync(player);
         if (!player.getAttachedOrCreate(HAUNTED)) {
             player.setAttached(HAUNTED, true);
             player.sendMessage(Text.translatable("company.backrooms.haunted").formatted(Formatting.DARK_PURPLE, Formatting.ITALIC), false);
@@ -137,9 +171,30 @@ public final class Company {
                 startDeployment(player);
                 LevelTransitions.send(player, BackroomsLevel.LEVEL0, "company.backrooms.inserted");
             }
-            if (server.getTicks() % 20 == 0 && ModWorldgen.isBackrooms(player.getWorld())) {
-                filmEntities(player);
+            if (server.getTicks() % 20 == 0) {
+                if (ModWorldgen.isBackrooms(player.getWorld())) filmEntities(player);
+                Contracts.tick(player);
+                tickExtraction(player);
             }
+        }
+    }
+
+    private static void tickExtraction(ServerPlayerEntity player) {
+        Long at = PENDING_EXTRACT.get(player.getUuid());
+        if (at == null) return;
+        if (!player.isAlive() || !ModWorldgen.isBackrooms(player.getWorld())) {
+            PENDING_EXTRACT.remove(player.getUuid());
+            return;
+        }
+        long left = (at - player.getServerWorld().getTime()) / 20;
+        if (left <= 0) {
+            PENDING_EXTRACT.remove(player.getUuid());
+            LevelTransitions.escape(player);
+            return;
+        }
+        player.sendMessage(Text.translatable("company.threshold.beacon_countdown", left).formatted(Formatting.GOLD), true);
+        if (left % 5 == 0) {
+            player.getServerWorld().playSound(null, player.getBlockPos(), ModSounds.PAGER, SoundCategory.PLAYERS, 1.2f, 1.2f);
         }
     }
 

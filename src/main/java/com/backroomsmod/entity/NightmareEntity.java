@@ -32,7 +32,7 @@ import java.util.UUID;
  * Kill it and you're safe until tomorrow night. Survive until dawn and it fades.
  */
 public class NightmareEntity extends HostileEntity {
-    public static final int GRABS_TO_DRAG = 3;
+    private int tier;
     @Nullable
     private UUID owner;
     private int grabs;
@@ -50,6 +50,19 @@ public class NightmareEntity extends HostileEntity {
                 .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 2.0)
                 .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 64.0)
                 .add(EntityAttributes.GENERIC_STEP_HEIGHT, 1.0);
+    }
+
+    /** Tougher, faster and grabbier the more times its victim has escaped (0-4). */
+    public void setTier(int tier) {
+        this.tier = tier;
+        getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(60 + 20 * tier);
+        getAttributeInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED).setBaseValue(0.31 + 0.025 * tier);
+        getAttributeInstance(EntityAttributes.GENERIC_ATTACK_DAMAGE).setBaseValue(2 + tier);
+        setHealth(getMaxHealth());
+    }
+
+    private int grabsToDrag() {
+        return tier >= 3 ? 2 : 3;
     }
 
     public void setOwner(ServerPlayerEntity player) {
@@ -95,12 +108,12 @@ public class NightmareEntity extends HostileEntity {
             target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 40, 1), this);
             Jumpscares.send(target, "nightmare");
             world.playSound(null, getBlockPos(), ModSounds.JUMPSCARE, SoundCategory.HOSTILE, 1.3f, 0.5f);
-            if (grabs >= GRABS_TO_DRAG) {
+            if (grabs >= grabsToDrag()) {
                 Company.startDeployment(target);
                 LevelTransitions.send(target, BackroomsLevel.LEVEL0, "message.backrooms.dragged");
                 discard();
             } else {
-                target.sendMessage(Text.translatable("message.backrooms.grip", grabs, GRABS_TO_DRAG)
+                target.sendMessage(Text.translatable("message.backrooms.grip", grabs, grabsToDrag())
                         .formatted(Formatting.DARK_PURPLE), true);
                 teleportNear(target, 10); // lets go, comes back
             }
@@ -129,7 +142,7 @@ public class NightmareEntity extends HostileEntity {
     public void onDeath(DamageSource damageSource) {
         super.onDeath(damageSource);
         if (!getWorld().isClient) {
-            dropStack(new ItemStack(ModItems.PAY_CHIT, 2));
+            dropStack(new ItemStack(ModItems.PAY_CHIT, 2 + tier * 2));
             if (owner != null && getWorld().getPlayerByUuid(owner) instanceof ServerPlayerEntity target) {
                 target.sendMessage(Text.translatable("message.backrooms.nightmare_beaten").formatted(Formatting.GREEN), true);
             }
@@ -146,6 +159,7 @@ public class NightmareEntity extends HostileEntity {
         super.writeCustomDataToNbt(nbt);
         if (owner != null) nbt.putUuid("Owner", owner);
         nbt.putInt("Grabs", grabs);
+        nbt.putInt("Tier", tier);
     }
 
     @Override
@@ -153,5 +167,6 @@ public class NightmareEntity extends HostileEntity {
         super.readCustomDataFromNbt(nbt);
         if (nbt.containsUuid("Owner")) owner = nbt.getUuid("Owner");
         grabs = nbt.getInt("Grabs");
+        tier = nbt.getInt("Tier");
     }
 }

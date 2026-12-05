@@ -65,9 +65,9 @@ the **Ideas inbox** at the bottom is for anything not sorted yet.
 - [x] Settings screen (O / Mod Menu): bodycam, filter, static, fog, shake, jumpscares
 - [x] Published: GitHub (Modrinth/CurseForge pending tokens)
 - [x] Headless gametests: ./gradlew runGametest
-- [ ] Contracts: specific jobs from TRC ("film a Hound", "reach the Poolrooms") for bonus pay
-- [ ] Employee rank / promotions that unlock better gear at the terminal
-- [ ] Nightmare variants that get worse the more deployments you've survived
+- [x] Contracts: one job per deployment (film / reach / recover / survive / survey), bonus chits + XP, shown on the bodycam
+- [x] Ranks: Trainee → Field Tech → Recovery Specialist → Senior Specialist → Site Lead; unlock Pro Flashlight, Noclip Charge, Extraction Beacon, Golden Almond Water
+- [x] Nightmares scale with escapes: likelier (15% → 35%), tougher, faster, grab twice instead of 3×, bring Smilers
 
 ## v0.5 — Polish
 - [ ] Custom textures for everything (no placeholders)

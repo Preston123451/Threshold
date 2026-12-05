@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "threshold:item/pro_flashlight_on"
+  }
+}

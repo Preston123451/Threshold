@@ -31,6 +31,9 @@ public final class Bodycam {
             BackroomsMod.id("textures/gui/static_2.png"), BackroomsMod.id("textures/gui/static_3.png")};
     private static final DateTimeFormatter STAMP = DateTimeFormatter.ofPattern("MMM dd yyyy  HH:mm:ss", Locale.US);
 
+    /** Latest contract / rank info from the server. */
+    public static com.backroomsmod.company.Contracts.Payload contract;
+
     /** 0..1: how close the nearest threat is (drives static + shake). */
     private static float threat;
     private static float glitch; // brief bursts of heavy static
@@ -129,6 +132,21 @@ public final class Bodycam {
         if ((ticks / 10) % 2 == 0) ctx.fill(recX, recY + 1, recX + 6, recY + 7, 0xFFE02020);
         ctx.drawTextWithShadow(tr, Text.literal("REC"), recX + 9, recY, white);
         ctx.drawTextWithShadow(tr, Text.translatable("hud.backrooms.unit"), recX - 30, recY + 11, 0xB0B0B0);
+        if (contract != null) {
+            Text rank = Text.translatable(com.backroomsmod.company.Ranks.titleKey(contract.rank()));
+            ctx.drawTextWithShadow(tr, rank, w - m - 6 - tr.getWidth(rank), recY + 22, 0xD8C060);
+            if (!contract.type().isEmpty()) {
+                boolean done = contract.progress() >= contract.goal();
+                Text job = Text.translatable("hud.threshold.job").append(
+                        com.backroomsmod.company.Contracts.describe(contract.type(), contract.target(), contract.goal()));
+                String count = contract.type().equals("survive")
+                        ? (contract.progress() / 60) + ":" + String.format("%02d", contract.progress() % 60) + " / " + (contract.goal() / 60) + ":00"
+                        : contract.progress() + "/" + contract.goal();
+                ctx.drawTextWithShadow(tr, job, m + 8, m + 52, done ? 0x70E070 : 0xE8E8E8);
+                ctx.drawTextWithShadow(tr, done ? Text.translatable("hud.threshold.job_done") : Text.literal(count),
+                        m + 8, m + 63, done ? 0x70E070 : 0xA0A0A0);
+            }
+        }
 
         // timestamp
         ctx.drawTextWithShadow(tr, Text.literal(LocalDateTime.now().format(STAMP).toUpperCase(Locale.US)),

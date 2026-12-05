@@ -16,8 +16,18 @@ import net.minecraft.world.World;
  * recharged with a Battery. The actual light is placed by {@link FlashlightLights}.
  */
 public class FlashlightItem extends Item {
+    /** How far the beam reaches and how bright its light is (light level 0-15). */
+    public final double range;
+    public final int brightness;
+
     public FlashlightItem(Settings settings) {
+        this(settings, 14.0, 13);
+    }
+
+    public FlashlightItem(Settings settings, double range, int brightness) {
         super(settings);
+        this.range = range;
+        this.brightness = brightness;
     }
 
     public static boolean isOn(ItemStack stack) {

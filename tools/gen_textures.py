@@ -657,3 +657,49 @@ pills = sprite([
     "....owwwwwwo....", "....oooooooo....", "....oooooooo....", "....kkkkkkkk....", "................", "................"],
     {"w": (240, 240, 240, 255), "k": (150, 70, 20, 255), "o": (230, 120, 30, 255), "l": (120, 120, 130, 255)})
 save(pills, "textures/item/calm_pills.png")
+
+
+# ================================ v0.5: contracts & ranks gear ================================
+PRO = [
+    "................",
+    "...........kkk..",
+    "..........kLLLk.",
+    ".........kLLLLk.",
+    "........kLLLLk..",
+    ".......kyLLLk...",
+    "......kyyykk....",
+    ".....kyyyk......",
+    "....kyybk.......",
+    "...kyyyk........",
+    "..kyyyk.........",
+    ".kyyyk..........",
+    ".kyyk...........",
+    "..kk............",
+    "................",
+    "................",
+]
+ppal = {"k": (20, 20, 22, 255), "y": (210, 160, 30, 255), "b": (40, 200, 90, 255), "L": (200, 206, 210, 255)}
+save(sprite(PRO, ppal), "textures/item/pro_flashlight.png")
+pon = sprite(PRO, dict(ppal, L=(255, 250, 200, 255)))
+for (y, x) in [(0, 13), (0, 15), (1, 15), (2, 15), (0, 11)]:
+    pon[y, x] = (255, 245, 170, 210)
+save(pon, "textures/item/pro_flashlight_on.png")
+
+save(sprite([
+    "................", "......kkkk......", ".....kpppPk.....", "....kpPPpppk....", "...kppPkkPppk...",
+    "...kpPk..kPpk...", "...kpk.pp.kpk...", "...kpk.pp.kpk...", "...kpPk..kPpk...", "...kppPkkPppk...",
+    "....kpppPPpk....", ".....kPpppk.....", "......kkkk......", "................", "................", "................"],
+    {"k": (30, 10, 50, 255), "p": (150, 70, 230, 255), "P": (220, 170, 255, 255)}),
+    "textures/item/noclip_charge.png")
+save(sprite([
+    "................", ".......rr.......", "......rRRr......", ".......rr.......", "......kkkk......",
+    ".....kmmmmk.....", ".....kmggmk.....", ".....kmggmk.....", ".....kmmmmk.....", ".....kmbbmk.....",
+    ".....kmmmmk.....", ".....kmmmmk.....", "....kkkkkkkk....", "....kyyyyyyk....", "....kkkkkkkk....", "................"],
+    {"k": (20, 20, 22, 255), "m": (70, 74, 80, 255), "g": (110, 255, 140, 255), "b": (200, 200, 200, 255),
+     "r": (220, 40, 40, 255), "R": (255, 140, 120, 255), "y": (230, 180, 40, 255)}),
+    "textures/item/extraction_beacon.png")
+gaw = np.array(Image.open(os.path.join(ROOT, "textures/item/almond_water.png")).convert("RGBA"), float)
+liquid = (gaw[..., 0] > 200) & (gaw[..., 1] > 180) & (gaw[..., 3] > 0)
+gaw[liquid, :3] = (250, 205, 70)
+gaw[(gaw[..., 0] > 190) & (gaw[..., 1] < 180) & (gaw[..., 3] > 0) & ~liquid, :3] *= 1.0
+save(gaw, "textures/item/golden_almond_water.png")

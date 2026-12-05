@@ -78,4 +78,20 @@ public class ThresholdGameTests implements FabricGameTest {
         }
         ctx.complete();
     }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void ranksAndContractsMakeSense(TestContext ctx) {
+        int last = -1;
+        for (int xp = 0; xp <= 80; xp++) {
+            int r = com.backroomsmod.company.Ranks.rankFor(xp);
+            if (r < last) throw new GameTestException("rank went down at xp " + xp);
+            last = r;
+        }
+        if (last != com.backroomsmod.company.Ranks.MAX) throw new GameTestException("max rank not reachable");
+        if (com.backroomsmod.company.Ranks.offers(0).size() >= com.backroomsmod.company.Ranks.offers(4).size())
+            throw new GameTestException("higher ranks should unlock more stock");
+        String text = com.backroomsmod.company.Contracts.describe("film", "hound", 1).getString();
+        if (text.isBlank()) throw new GameTestException("contract text empty");
+        ctx.complete();
+    }
 }

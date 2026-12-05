@@ -49,5 +49,46 @@ public final class CompanyItems {
         }
     }
 
+    /** Rank 2 gear: forces a noclip one level deeper, right now. Single use. */
+    public static class NoclipCharge extends Item {
+        public NoclipCharge(Settings settings) {
+            super(settings);
+        }
+
+        @Override
+        public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
+            ItemStack stack = user.getStackInHand(hand);
+            if (user instanceof ServerPlayerEntity player) {
+                var level = com.backroomsmod.world.BackroomsLevel.of(world);
+                var to = level == null ? com.backroomsmod.world.BackroomsLevel.LEVEL0 : level.next();
+                if (to == null || level == com.backroomsmod.world.BackroomsLevel.RUN) {
+                    player.sendMessage(Text.translatable("company.threshold.charge_fail").formatted(Formatting.GRAY), true);
+                    return TypedActionResult.fail(stack);
+                }
+                if (level == null) Company.startDeployment(player);
+                if (!player.getAbilities().creativeMode) stack.decrement(1);
+                player.getServer().execute(() -> com.backroomsmod.world.LevelTransitions.arrive(player, to));
+            }
+            return TypedActionResult.success(stack, world.isClient());
+        }
+    }
+
+    /** Rank 3 gear: call an extraction. Survive 30 seconds and TRC pulls you out. Single use. */
+    public static class ExtractionBeacon extends Item {
+        public ExtractionBeacon(Settings settings) {
+            super(settings);
+        }
+
+        @Override
+        public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
+            ItemStack stack = user.getStackInHand(hand);
+            if (user instanceof ServerPlayerEntity player && Company.requestExtraction(player)
+                    && !player.getAbilities().creativeMode) {
+                stack.decrement(1);
+            }
+            return TypedActionResult.success(stack, world.isClient());
+        }
+    }
+
     private CompanyItems() {}
 }

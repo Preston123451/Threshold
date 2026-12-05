@@ -1,10 +1,7 @@
 package com.backroomsmod.block;
 
-import com.backroomsmod.block.FurnitureBlock;
-import com.backroomsmod.item.ModItems;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
 import net.minecraft.screen.MerchantScreenHandler;
 import net.minecraft.screen.SimpleNamedScreenHandlerFactory;
 import net.minecraft.sound.SoundCategory;
@@ -14,9 +11,7 @@ import net.minecraft.util.ActionResult;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.village.SimpleMerchant;
-import net.minecraft.village.TradeOffer;
 import net.minecraft.village.TradeOfferList;
-import net.minecraft.village.TradedItem;
 import net.minecraft.world.World;
 
 import java.util.OptionalInt;
@@ -27,31 +22,17 @@ public class SupplyTerminalBlock extends FurnitureBlock {
         super(settings, new double[]{1, 0, 1, 15, 16, 15});
     }
 
-    private static TradeOfferList offers() {
-        TradeOfferList list = new TradeOfferList();
-        list.add(offer(1, new ItemStack(ModItems.ALMOND_WATER, 2)));
-        list.add(offer(1, new ItemStack(ModItems.BATTERY, 2)));
-        list.add(offer(4, new ItemStack(ModItems.FLASHLIGHT)));
-        list.add(offer(5, new ItemStack(ModItems.DREAMCATCHER)));
-        list.add(offer(3, new ItemStack(ModItems.CALM_PILLS, 2)));
-        list.add(offer(8, new ItemStack(net.minecraft.item.Items.IRON_SWORD)));
-        list.add(offer(2, new ItemStack(net.minecraft.item.Items.COOKED_BEEF, 6)));
-        return list;
-    }
-
-    private static TradeOffer offer(int chits, ItemStack sell) {
-        return new TradeOffer(new TradedItem(ModItems.PAY_CHIT, chits), sell, 99999, 0, 0f);
-    }
-
     @Override
     protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
         if (!world.isClient) {
             SimpleMerchant merchant = new SimpleMerchant(player);
-            TradeOfferList list = offers();
+            int rank = player instanceof net.minecraft.server.network.ServerPlayerEntity sp ? com.backroomsmod.company.Ranks.rank(sp) : 0;
+            TradeOfferList list = com.backroomsmod.company.Ranks.offers(rank);
             merchant.setOffersFromServer(list);
             OptionalInt syncId = player.openHandledScreen(new SimpleNamedScreenHandlerFactory(
                     (id, inventory, p) -> new MerchantScreenHandler(id, inventory, merchant),
-                    Text.translatable("container.backrooms.supply_terminal")));
+                    Text.translatable("container.backrooms.supply_terminal",
+                            Text.translatable(com.backroomsmod.company.Ranks.titleKey(rank)))));
             if (syncId.isPresent()) {
                 player.sendTradeOffers(syncId.getAsInt(), list, 0, 0, false, false);
             }

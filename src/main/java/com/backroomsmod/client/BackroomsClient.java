@@ -64,8 +64,12 @@ public class BackroomsClient implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntities.WANDERER, WandererRenderer::new);
         EntityRendererRegistry.register(ModEntities.SEAT, EmptyEntityRenderer::new);
 
-        ModelPredicateProviderRegistry.register(ModItems.FLASHLIGHT, BackroomsMod.id("on"),
-                (stack, world, entity, seed) -> FlashlightItem.isOn(stack) ? 1f : 0f);
+        for (var item : new net.minecraft.item.Item[]{ModItems.FLASHLIGHT, ModItems.PRO_FLASHLIGHT}) {
+            ModelPredicateProviderRegistry.register(item, BackroomsMod.id("on"),
+                    (stack, world, entity, seed) -> FlashlightItem.isOn(stack) ? 1f : 0f);
+        }
+        ClientPlayNetworking.registerGlobalReceiver(com.backroomsmod.company.Contracts.Payload.ID,
+                (payload, context) -> Bodycam.contract = payload);
 
         flashlightKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.backrooms.flashlight",
                 InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_G, "category.backrooms"));

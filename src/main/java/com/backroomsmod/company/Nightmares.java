@@ -30,8 +30,10 @@ import org.jetbrains.annotations.Nullable;
  */
 public final class Nightmares {
     private static final long NIGHT_START = 13000, NIGHT_END = 23000;
-    /** Chance that any given night is a nightmare night. */
-    public static final float NIGHTMARE_CHANCE = 0.2f;
+    /** Chance that a night is a nightmare night: rare at first, a little likelier with every escape. */
+    private static float chance(ServerPlayerEntity player) {
+        return Math.min(0.35f, 0.15f + 0.03f * player.getAttachedOrCreate(Ranks.ESCAPES));
+    }
 
     public static final AttachmentType<Long> LAST_NIGHT = AttachmentRegistry.<Long>builder()
             .persistent(Codec.LONG).copyOnDeath().initializer(() -> -1L).buildAndRegister(BackroomsMod.id("last_nightmare_night"));
@@ -85,7 +87,7 @@ public final class Nightmares {
 
     /** Decide (once per night) whether tonight is a nightmare night. Quiet nights are marked as handled. */
     private static boolean rollTonight(ServerPlayerEntity player) {
-        if (player.getRandom().nextFloat() < NIGHTMARE_CHANCE) return true;
+        if (player.getRandom().nextFloat() < chance(player)) return true;
         player.setAttached(LAST_NIGHT, night(player.getWorld()));
         return false;
     }
@@ -109,9 +111,20 @@ public final class Nightmares {
         nightmare.refreshPositionAndAngles(top.getX() + 0.5, top.getY(), top.getZ() + 0.5, 0f, 0f);
         nightmare.initialize(world, world.getLocalDifficulty(top), SpawnReason.EVENT, null);
         nightmare.setOwner(player);
+        // Every escape makes them worse (tier 0-4).
+        int tier = Math.max(0, Math.min(4, player.getAttachedOrCreate(Ranks.ESCAPES) - 1));
+        nightmare.setTier(tier);
         world.spawnEntity(nightmare);
+        for (int i = 0; i < (tier >= 4 ? 2 : tier >= 2 ? 1 : 0); i++) { // it brings company
+            var smiler = ModEntities.SMILER.create(world);
+            if (smiler == null) continue;
+            double a = world.random.nextDouble() * Math.PI * 2;
+            smiler.refreshPositionAndAngles(player.getX() + Math.cos(a) * 14, player.getEyeY(), player.getZ() + Math.sin(a) * 14, 0f, 0f);
+            world.spawnEntity(smiler);
+        }
         world.playSound(null, player.getBlockPos(), ModSounds.NIGHTMARE_ARRIVE, SoundCategory.HOSTILE, 1.5f, 1.0f);
-        player.sendMessage(Text.translatable("message.backrooms.nightmare").formatted(Formatting.DARK_PURPLE, Formatting.BOLD), true);
+        player.sendMessage(Text.translatable(tier >= 2 ? "message.threshold.nightmare_worse" : "message.backrooms.nightmare")
+                .formatted(Formatting.DARK_PURPLE, Formatting.BOLD), true);
     }
 
     @Nullable

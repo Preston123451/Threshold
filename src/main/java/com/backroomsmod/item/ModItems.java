@@ -45,6 +45,15 @@ public final class ModItems {
     public static final Item CALM_PILLS = register("calm_pills", new CalmPillsItem(new Item.Settings().maxCount(16)
             .food(new FoodComponent.Builder().nutrition(0).saturationModifier(0f).alwaysEdible().snack().build())));
 
+    public static final Item PRO_FLASHLIGHT = register("pro_flashlight", new FlashlightItem(new Item.Settings()
+            .maxDamage(900).component(ModComponents.FLASHLIGHT_ON, false), 22.0, 15));
+    public static final Item NOCLIP_CHARGE = register("noclip_charge",
+            new CompanyItems.NoclipCharge(new Item.Settings().maxCount(8)));
+    public static final Item EXTRACTION_BEACON = register("extraction_beacon",
+            new CompanyItems.ExtractionBeacon(new Item.Settings().maxCount(4)));
+    public static final Item GOLDEN_ALMOND_WATER = register("golden_almond_water", new AlmondWaterItem(new Item.Settings()
+            .maxCount(8).food(new FoodComponent.Builder().nutrition(4).saturationModifier(0.8f).alwaysEdible().build()), 100f, 1));
+
     public static final Item SMILER_SPAWN_EGG = egg("smiler", ModEntities.SMILER, 0x050505, 0xf4f0d8);
     public static final Item HOUND_SPAWN_EGG = egg("hound", ModEntities.HOUND, 0x2a2622, 0x8a1010);
     public static final Item LURKER_SPAWN_EGG = egg("lurker", ModEntities.LURKER, 0x6a6a6e, 0x2a2a2e);
@@ -70,6 +79,10 @@ public final class ModItems {
                         entries.add(CALM_PILLS);
                         entries.add(ALMOND_WATER);
                         entries.add(FLASHLIGHT);
+                        entries.add(PRO_FLASHLIGHT);
+                        entries.add(NOCLIP_CHARGE);
+                        entries.add(EXTRACTION_BEACON);
+                        entries.add(GOLDEN_ALMOND_WATER);
                         entries.add(BATTERY);
                         entries.add(TORN_NOTE);
                         entries.add(STALKER_SPAWN_EGG);

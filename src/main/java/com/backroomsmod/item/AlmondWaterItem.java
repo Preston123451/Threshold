@@ -19,8 +19,18 @@ import net.minecraft.world.World;
  * Also restores 35 sanity.
  */
 public class AlmondWaterItem extends Item {
+    private final float sanity;
+    private final int regenLevel;
+
     public AlmondWaterItem(Settings settings) {
+        this(settings, 35f, 0);
+    }
+
+    /** Golden Almond Water: full sanity and a stronger regen. */
+    public AlmondWaterItem(Settings settings, float sanity, int regenLevel) {
         super(settings);
+        this.sanity = sanity;
+        this.regenLevel = regenLevel;
     }
 
     @Override
@@ -29,8 +39,8 @@ public class AlmondWaterItem extends Item {
             user.removeStatusEffect(StatusEffects.DARKNESS);
             user.removeStatusEffect(StatusEffects.NAUSEA);
             user.removeStatusEffect(StatusEffects.BLINDNESS);
-            user.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 120, 0));
-            if (user instanceof ServerPlayerEntity player) Sanity.add(player, 35f);
+            user.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 120 + regenLevel * 100, regenLevel));
+            if (user instanceof ServerPlayerEntity player) Sanity.add(player, sanity);
         }
         ItemStack result = super.finishUsing(stack, world, user);
         if (result.isEmpty()) {
